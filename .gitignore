@@ -19,6 +19,6 @@ backups/
 .DS_Store
 Thumbs.db
 
-# Cấu hình cục bộ của IDE/Claude
+# Cấu hình cục bộ của IDE và công cụ phát triển
 .claude/
 .vscode/

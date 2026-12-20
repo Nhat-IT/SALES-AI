@@ -751,10 +751,11 @@ function renderProducts() {
         const button = el("button", "", "sale-product");
         button.type = "button";
 
-        const available =
-            product.stock - cartQuantity(product.id);
+        const available = product.recipe_enabled
+            ? null
+            : product.stock - cartQuantity(product.id);
 
-        button.disabled = available <= 0;
+        button.disabled = available !== null && available <= 0;
 
         const photo=document.createElement("img");photo.className="sale-product-photo";photo.src=product.image||"assets/img/product-placeholder.svg";photo.alt="";photo.width=72;photo.height=72;photo.loading="lazy";photo.onerror=function(){this.onerror=null;this.src="assets/img/product-placeholder.svg";};button.appendChild(photo);
         button.appendChild(el("strong", product.name));
@@ -778,7 +779,7 @@ function renderProducts() {
 async function addToCart(id) {
     const product = getProduct(id);
     if (!product) return;
-    if (cartQuantity(id) >= product.stock) {
+    if (!product.recipe_enabled && cartQuantity(id) >= product.stock) {
         SalesUI.notify("Số lượng vượt quá tồn kho hiện tại.");
         return;
     }

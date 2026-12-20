@@ -162,7 +162,7 @@ function login_e(string $value): string
                 <div class="feature"><span class="feature-icon">✓</span> <?=ui('Báo cáo doanh thu và dự báo nhu cầu','Revenue reporting and demand forecasting')?></div>
             </div>
         </div>
-        <div class="hero-footer">© 2026 SALES AI · Đồ án tốt nghiệp - Nhật Ý</div>
+        <div class="hero-footer">© 2026 SALES AI · Đồ án tốt nghiệp - Phạm Huỳnh Nhật Ý</div>
     </aside>
     <main class="form-area">
         <div class="login-card">
@@ -188,7 +188,7 @@ function login_e(string $value): string
                 <button class="submit-btn" type="submit"><?=ui('Đăng nhập →','Sign in →')?></button>
             </form>
             <div class="note"><?=ui('Bạn chưa có tài khoản hoặc quên mật khẩu? Vui lòng liên hệ quản trị viên để được hỗ trợ.','No account or forgot your password? Contact your administrator for assistance.')?></div>
-            <div class="copyright">© 2026 SALES AI · Đồ án tốt nghiệp - Nhật Ý</div>
+            <div class="copyright">© 2026 SALES AI · Đồ án tốt nghiệp - Phạm Huỳnh Nhật Ý</div>
         </div>
     </main>
 </div>
