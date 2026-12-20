@@ -48,7 +48,7 @@ try {
  $confirmed=[];$subtotal=0;$recipeConsumption=[];$lookup=fn(int $id)=>sale_product_lookup($pdo,$store,$id);
  foreach($items as $item){
   if(!is_array($item)||!isset($item['id'],$item['quantity'])||!is_int($item['id'])||!is_int($item['quantity'])||$item['id']<1||$item['quantity']<1||$item['quantity']>9999)throw new DomainException('Số lượng hoặc sản phẩm không hợp lệ.');
-  $p=sale_product_lookup($pdo,$store,$item['id']);if(!$p||!in_array((string)$p['item_type'],['goods','prepared'],true))throw new DomainException('Sản phẩm này không được bán trực tiếp. Vui lòng chọn goods hoặc prepared.');
+  $p=sale_product_lookup($pdo,$store,$item['id']);$sellable=$p&&((string)$p['item_type']==='goods'||(string)$p['item_type']==='prepared'||(in_array((string)$p['item_type'],['ingredient','topping','packaging'],true)&&(float)$p['selling_price']>0));if(!$sellable)throw new DomainException('Sản phẩm này chưa được bật bán trực tiếp hoặc không còn hoạt động.');
   $variantJson=sale_variant_json($item['variant_data']??null);$variant=null;$snapshot=null;$price=(int)round((float)$p['selling_price']);
   if((int)$p['recipe_enabled']===1){
    if((string)$p['item_type']!=='prepared')throw new DomainException('Chỉ prepared mới được bật công thức.');

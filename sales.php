@@ -7,7 +7,7 @@ $storeId=sales_store_id();if(!$storeId||!in_array(sales_role(),['store_admin','m
 $pdo=sales_db();
 $salesBankStmt=$pdo->prepare('SELECT bank_bin,account_number,account_holder,transfer_note FROM store_payment_settings WHERE store_id=? LIMIT 1');
 $salesBankStmt->execute([$storeId]);$salesPaymentBank=$salesBankStmt->fetch()?:null;
-$itemsQ=$pdo->prepare("SELECT p.product_id AS id,p.product_name AS name,p.barcode AS barcode,c.category_name AS category,p.selling_price AS price,p.stock_quantity AS stock,p.unit,p.item_type,p.recipe_enabled,p.recipe_data,p.image_path FROM products p JOIN categories c ON c.category_id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=? AND p.status=1 AND c.status=1 AND p.item_type IN ('goods','prepared') ORDER BY p.product_name LIMIT 2000");
+$itemsQ=$pdo->prepare("SELECT p.product_id AS id,p.product_name AS name,p.barcode AS barcode,c.category_name AS category,p.selling_price AS price,p.stock_quantity AS stock,p.unit,p.item_type,p.recipe_enabled,p.recipe_data,p.image_path FROM products p JOIN categories c ON c.category_id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=? AND p.status=1 AND c.status=1 AND (p.item_type IN ('goods','prepared') OR (p.item_type IN ('ingredient','topping','packaging') AND p.selling_price>0)) ORDER BY p.product_name LIMIT 2000");
 $itemsQ->execute([$storeId]);$products=[];foreach($itemsQ as $r){$r['id']=(int)$r['id'];$r['price']=(int)round((float)$r['price']);$r['stock']=(int)$r['stock'];$r['unit']=trim((string)($r['unit']??''));$r['recipe_enabled']=(int)($r['recipe_enabled']??0);$r['recipe_data']=$r['recipe_data']!==null?(json_decode((string)$r['recipe_data'],true)?:null):null;$r['image']=v611_product_image_src($r['image_path']??'',$storeId);unset($r['image_path']);$products[]=$r;}
 $cashierName=(string)($_SESSION['full_name']??$_SESSION['username']??'Thu ngân');
 ?>
@@ -159,6 +159,23 @@ $cashierName=(string)($_SESSION['full_name']??$_SESSION['username']??'Thu ngân'
     margin-bottom:6px;
 }
 .sale-cart-row small {color:#64748b}
+.sale-variant-editor{margin-top:8px;padding:10px;border:1px solid #dbe3ef;border-radius:8px;background:transparent}
+.sale-variant-editor .sale-field{margin-bottom:10px}
+.sale-variant-editor .sale-choice-list{display:grid;gap:6px}
+.sale-variant-editor .sale-choice-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;min-height:44px;margin:0;padding:6px 4px;border:1px solid transparent;border-radius:8px;cursor:pointer;transition:border-color .15s ease}
+.sale-variant-editor .sale-choice-row:hover{border-color:#dbe3ef}
+.sale-variant-editor .sale-choice-row:has(input:checked){border-color:#cbd5e1}
+.sale-variant-editor .sale-choice-text{display:flex;align-items:baseline;gap:8px;min-width:0;line-height:1.4}
+.sale-variant-editor .sale-choice-name{min-width:0;overflow-wrap:anywhere}
+.sale-variant-editor .sale-choice-price{flex:0 0 auto;color:#64748b;font-size:12px;white-space:nowrap}
+.sale-variant-editor .sale-choice-row input[type=checkbox]{width:24px;height:24px;min-width:24px;margin:0 auto;accent-color:#2563eb;cursor:pointer}
+.sale-cart-item-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:9px}
+.sale-cart-item-actions .sale-remove{min-width:34px;min-height:32px;padding:6px 8px}
+.sale-variant-editor .sale-modal-actions{margin-top:10px}
+@media(max-width:520px){
+    .sale-variant-editor .sale-choice-row{grid-template-columns:minmax(0,1fr) 44px;min-height:48px;padding:7px 2px}
+    .sale-variant-editor .sale-choice-text{gap:6px}
+}
 .sale-qty {
     display:flex;
     align-items:center;
@@ -412,8 +429,6 @@ body[data-sales-theme=dark] .sale-receipt-total{color:#9ac8ff;}
                                 <button class="sale-btn" type="button" id="clearSaleCustomer">Khách vãng lai</button>
                                 <button class="sale-btn" type="button" id="quickAddCustomerBtn">＋ Thêm nhanh khách hàng</button>
                             </div>
-                            <ul id="saleCustomerResults" hidden role="listbox" style="list-style:none;margin:8px 0 0;padding:0;border:1px solid #dbe3ef;border-radius:8px;max-height:220px;overflow:auto;background:#fff"></ul>
-                            <small id="saleCustomerHint" style="display:block;color:#64748b;margin-top:7px">Khách vãng lai. Tìm theo tên hoặc SĐT; giỏ hàng không bị xóa khi đổi khách.</small>
                         </div>
 
                         <div class="sale-field">
@@ -573,18 +588,28 @@ let barcodeSearchResult = null;
 
 // Giỏ hàng lưu trong bộ nhớ trình duyệt.
 let saleCart = [];
-function variantKey(variant){return JSON.stringify(variant||null);}
-function defaultVariant(product){return {size:product.recipe_data?.base_size||'',options:{},toppings:[],substitutions:[],extras:[],removals:[],price_breakdown:{base:Number(product.price),size_delta:0,toppings:0,subs:0,unit_price:Number(product.price)}};}
+function normalizeVariantValue(value){
+    if (Array.isArray(value)) return value.map(normalizeVariantValue).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    if (value && typeof value === 'object') return Object.keys(value).sort().reduce((result,key)=>{result[key]=normalizeVariantValue(value[key]);return result;},{});
+    return value;
+}
+function variantKey(variant){return JSON.stringify(normalizeVariantValue(variant||null));}
+function defaultVariant(product){
+    const recipe=product.recipe_data||{},options={};
+    Object.entries(recipe.options||{}).forEach(([code,data])=>{if(data.choices?.length)options[code]=String(data.choices[0].code);});
+    return {size:recipe.base_size||Object.keys(recipe.sizes||{})[0]||'',options,toppings:[],substitutions:[],extras:[],removals:[],note:'',price_breakdown:{base:Number(product.price),size_delta:0,toppings:0,subs:0,unit_price:Number(product.price)}};
+}
 function recipeChoices(product){
     const recipe=product.recipe_data;if(!recipe)return null;
-    const variant=defaultVariant(product),fields=[];
-    const deltaLabel=value=>Number(value)?' ('+(Number(value)>=0?'+':'')+money(Number(value))+')':'';
-    fields.push({label:'Kích cỡ',key:'size',kind:'select',options:Object.entries(recipe.sizes||{}).map(([code,data])=>({value:code,label:code+deltaLabel(data.price_delta)}))});
-    Object.entries(recipe.options||{}).forEach(([code,data])=>fields.push({label:code,key:'option:'+code,kind:'select',options:(data.choices||[]).map(c=>({value:String(c.code),label:c.label+deltaLabel(c.price_delta)}))}));
-    [['toppings','Topping'],['extras_catalog','Thêm nguyên liệu']].forEach(([key,label])=>{const options=(recipe[key]||[]).map(line=>({value:String(line.product_id),label:String(line.label||line.name||('SP '+line.product_id))+deltaLabel(line.price)}));if(options.length)fields.push({label,key,kind:'multi',options});});
-    return {variant,fields};
+    const fields=[],deltaLabel=value=>Number(value)===0?' (Free)':' ('+(Number(value)>=0?'+':'')+money(Number(value))+')';
+    if(Object.keys(recipe.sizes||{}).length)fields.push({label:'Kích thước',key:'size',kind:'select',options:Object.entries(recipe.sizes).map(([code,data])=>({value:code,label:code+deltaLabel(data.price_delta)}))});
+    Object.entries(recipe.options||{}).forEach(([code,data])=>{const options=(data.choices||[]).map(c=>({value:String(c.code),label:String(c.label||c.code)+deltaLabel(c.price_delta)}));if(options.length)fields.push({label:code,key:'option:'+code,kind:'select',options});});
+    [['toppings','Topping'],['extras_catalog','Nguyên liệu thêm']].forEach(([key,label])=>{const options=(recipe[key]||[]).map(line=>({value:String(line.product_id),label:String(line.label||line.name||('SP '+line.product_id))+deltaLabel(line.price)}));if(options.length)fields.push({label,key,kind:'multi',options});});
+    if(Array.isArray(recipe.substitutions)&&recipe.substitutions.length)fields.push({label:'Thay thế nguyên liệu',key:'substitutions',kind:'substitution',options:recipe.substitutions.map(s=>({...s,fromId:Number(s.from?.product_id||s.from),toId:Number(s.to?.product_id||s.to),label:(s.label||('SP '+(s.from?.product_id||s.from)+' → SP '+(s.to?.product_id||s.to)))}))});
+    return {fields};
 }
-function chooseVariant(product){return new Promise(resolve=>{const config=recipeChoices(product);if(!config){SalesUI.notify('Công thức sản phẩm chưa hợp lệ hoặc chưa được tải.');resolve(null);return;}const overlay=document.createElement('div');overlay.className='sale-modal-overlay show';const modal=document.createElement('div');modal.className='sale-modal';modal.appendChild(el('h3','Chọn biến thể: '+product.name));config.fields.forEach(field=>{const wrap=el('div','','sale-field');wrap.appendChild(el('label',field.label));if(field.kind==='multi'){field.options.forEach(option=>{const label=document.createElement('label');label.style.display='block';const check=document.createElement('input');check.type='checkbox';check.value=option.value;check.dataset.price=String(option.price||0);check.addEventListener('change',()=>{const target=field.key==='toppings'?config.variant.toppings:config.variant.extras;const value=Number(check.value);if(check.checked)target.push(value);else{const index=target.indexOf(value);if(index>=0)target.splice(index,1);}});label.append(check,document.createTextNode(' '+option.label));wrap.appendChild(label);});}else{const select=document.createElement('select');field.options.forEach(option=>{const o=document.createElement('option');o.value=option.value;o.textContent=option.label;select.appendChild(o);});select.addEventListener('change',()=>{if(field.key==='size')config.variant.size=select.value;else config.variant.options[field.key.substring(7)]=select.value;});if(field.key==='size')config.variant.size=select.value;else config.variant.options[field.key.substring(7)]=select.value;wrap.appendChild(select);}modal.appendChild(wrap);});const actions=el('div','','sale-modal-actions');const cancel=el('button','Hủy','sale-btn');cancel.type='button';cancel.onclick=()=>{overlay.remove();resolve(null);};const ok=el('button','Thêm vào giỏ','sale-btn primary');ok.type='button';ok.onclick=()=>{overlay.remove();resolve(config.variant);};actions.append(cancel,ok);modal.appendChild(actions);overlay.appendChild(modal);document.body.appendChild(overlay);});}
+function calculateVariantPrice(product,variant){const recipe=product.recipe_data||{},sizeDelta=Number(recipe.sizes?.[variant.size]?.price_delta||0);let optionDelta=0;Object.entries(variant.options||{}).forEach(([code,value])=>{const option=recipe.options?.[code],choice=option?.choices?.find(c=>String(c.code)===String(value));if(option?.affects_price&&choice)optionDelta+=Number(choice.price_delta||0);});const toppingDelta=(variant.toppings||[]).reduce((sum,id)=>sum+Number((recipe.toppings||[]).find(line=>Number(line.product_id)===Number(id))?.price||0),0);const extraDelta=(variant.extras||[]).reduce((sum,id)=>sum+Number((recipe.extras_catalog||[]).find(line=>Number(line.product_id)===Number(id))?.price||0),0);const unitPrice=Number(product.price)+sizeDelta+optionDelta+toppingDelta+extraDelta;variant.price_breakdown={base:Number(product.price),size_delta:sizeDelta,toppings:toppingDelta+extraDelta,subs:optionDelta,unit_price:unitPrice};return variant;}
+function chooseVariant(product,previous=null){return new Promise(resolve=>{const config=recipeChoices(product);if(!config){SalesUI.notify('Công thức sản phẩm chưa hợp lệ hoặc chưa được tải.');resolve(null);return;}const variant=JSON.parse(JSON.stringify(previous||defaultVariant(product)));const overlay=document.createElement('div');overlay.className='sale-modal-overlay show';const modal=document.createElement('div');modal.className='sale-modal';modal.appendChild(el('h3',(previous?'Chỉnh sửa món: ':'Tùy chỉnh món: ')+product.name));config.fields.forEach(field=>{const wrap=el('div','','sale-field');wrap.appendChild(el('label',field.label));if(field.kind==='multi'){field.options.forEach(option=>{const label=document.createElement('label');label.style.display='block';const check=document.createElement('input');check.type='checkbox';check.value=option.value;const target=field.key==='toppings'?variant.toppings:variant.extras;check.checked=target.some(id=>String(id)===String(option.value));check.addEventListener('change',()=>{const value=Number(check.value),index=target.indexOf(value);if(check.checked&&index<0)target.push(value);if(!check.checked&&index>=0)target.splice(index,1);});label.append(check,document.createTextNode(' '+option.label));wrap.appendChild(label);});}else if(field.kind==='substitution'){const select=document.createElement('select');select.innerHTML='<option value="">Không thay thế</option>'+field.options.map((s,i)=>'<option value="'+i+'">'+String(s.label||('Thay thế '+(i+1)))+'</option>').join('');const current=variant.substitutions?.[0];if(current)select.value=String(field.options.findIndex(s=>Number(s.fromId)===Number(current.from)&&Number(s.toId)===Number(current.to)));select.addEventListener('change',()=>{variant.substitutions=[];if(select.value!==''){const s=field.options[Number(select.value)];variant.substitutions=[{from:s.fromId,to:s.toId}];}});wrap.appendChild(select);}else{const select=document.createElement('select');field.options.forEach(option=>{const o=document.createElement('option');o.value=option.value;o.textContent=option.label;select.appendChild(o);});const current=field.key==='size'?variant.size:variant.options[field.key.substring(7)];if(current!==undefined)select.value=current;select.addEventListener('change',()=>{if(field.key==='size')variant.size=select.value;else variant.options[field.key.substring(7)]=select.value;});wrap.appendChild(select);}modal.appendChild(wrap);});const noteWrap=el('div','','sale-field');noteWrap.appendChild(el('label','Ghi chú riêng cho món'));const note=document.createElement('textarea');note.rows=3;note.maxLength=500;note.style.cssText='width:100%;padding:11px;border:1px solid #dbe3ef;border-radius:8px;font:inherit';note.value=variant.note||'';noteWrap.appendChild(note);modal.appendChild(noteWrap);const actions=el('div','','sale-modal-actions');const cancel=el('button','Hủy','sale-btn');cancel.type='button';cancel.onclick=()=>{overlay.remove();resolve(null);};const ok=el('button','Xác nhận','sale-btn primary');ok.type='button';ok.onclick=()=>{variant.note=note.value.trim();calculateVariantPrice(product,variant);overlay.remove();resolve(variant);};actions.append(cancel,ok);modal.appendChild(actions);overlay.appendChild(modal);document.body.appendChild(overlay);});}
 let activeCategory = "all";
 let checkoutToken=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 let checkoutPending=false;
@@ -626,7 +651,7 @@ function setSaleCustomer(customer){
   }else{
     select.value='';
     byId('saleCustomerSearch').value='';
-    byId('saleCustomerHint').textContent='Khách vãng lai. Tìm theo tên hoặc SĐT; giỏ hàng không bị xóa khi đổi khách.';
+    byId('saleCustomerHint').textContent='Chọn khách hàng cho hóa đơn.';
   }
   byId('saleCustomerResults').hidden=true;
   scheduleAiRecommendations();
@@ -776,41 +801,74 @@ function renderProducts() {
     });
 }
 
-async function addToCart(id) {
+function newLineId(){return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();}
+function cloneVariant(variant){return JSON.parse(JSON.stringify(variant));}
+
+function addToCart(id) {
     const product = getProduct(id);
     if (!product) return;
     if (!product.recipe_enabled && cartQuantity(id) >= product.stock) {
         SalesUI.notify("Số lượng vượt quá tồn kho hiện tại.");
         return;
     }
-    const variant = product.recipe_enabled ? await chooseVariant(product) : null;
-    if (product.recipe_enabled && variant === null) return;
-    if (variant) {
-        const recipe = product.recipe_data;
-        const sizeDelta = Number(recipe.sizes?.[variant.size]?.price_delta || 0);
-        let optionDelta = 0;
-        Object.entries(variant.options || {}).forEach(([code, value]) => {
-            const option = recipe.options?.[code];
-            const choice = option?.choices?.find(candidate => String(candidate.code) === String(value));
-            if (option?.affects_price && choice) optionDelta += Number(choice.price_delta || 0);
-        });
-        const toppingDelta=(variant.toppings||[]).reduce((sum,id)=>sum+Number((recipe.toppings||[]).find(line=>Number(line.product_id)===Number(id))?.price||0),0);
-        const extraDelta=(variant.extras||[]).reduce((sum,id)=>sum+Number((recipe.extras_catalog||[]).find(line=>Number(line.product_id)===Number(id))?.price||0),0);
-        const unitPrice = Number(product.price) + sizeDelta + optionDelta + toppingDelta + extraDelta;
-        variant.price_breakdown.size_delta = sizeDelta;
-        variant.price_breakdown.toppings = toppingDelta + extraDelta;
-        variant.price_breakdown.subs = optionDelta;
-        variant.price_breakdown.unit_price = unitPrice;
-    }
+    const variant = product.recipe_enabled ? calculateVariantPrice(product, defaultVariant(product)) : null;
     const key = variantKey(variant);
     const existing = saleCart.find(i => i.id === id && i.variantKey === key);
     if (existing) existing.quantity++;
-    else saleCart.push({id, quantity:1, variant, variantKey:key});
+    else saleCart.push({id, quantity:1, variant, variantKey:key, lineId:newLineId(), editing:Boolean(product.recipe_enabled), draft:variant ? cloneVariant(variant) : null, savedVariant:variant ? null : undefined});
     renderSale();
 }
 
-function changeQuantity(itemKey, delta) {
-    const item = saleCart.find(i => i.variantKey === itemKey);
+function editCartItem(lineId){
+    const item=saleCart.find(i=>i.lineId===lineId),product=item&&getProduct(item.id);
+    if(!item||!product||!product.recipe_enabled)return;
+    item.editing=true;
+    item.draft=cloneVariant(item.variant);
+    item.savedVariant=cloneVariant(item.variant);
+    renderSale();
+}
+
+function saveCartVariant(lineId){
+    const item=saleCart.find(i=>i.lineId===lineId),product=item&&getProduct(item.id);
+    if(!item||!product||!item.draft)return;
+    const variant=calculateVariantPrice(product,item.draft),nextKey=variantKey(variant);
+    const duplicate=saleCart.find(i=>i!==item&&i.id===item.id&&i.variantKey===nextKey);
+    if(duplicate){duplicate.quantity+=item.quantity;saleCart=saleCart.filter(i=>i!==item);}
+    else{item.variant=variant;item.variantKey=nextKey;item.editing=false;item.draft=null;item.savedVariant=cloneVariant(variant);}
+    renderSale();
+}
+
+function cancelCartVariant(lineId){
+    const item=saleCart.find(i=>i.lineId===lineId);
+    if(!item)return;
+    if(item.savedVariant){item.variant=cloneVariant(item.savedVariant);item.variantKey=variantKey(item.variant);item.editing=false;item.draft=null;}
+    else saleCart=saleCart.filter(i=>i.lineId!==lineId);
+    renderSale();
+}
+
+function renderVariantEditor(item,product){
+    const holder=el('div','','sale-variant-editor');
+    const variant=item.draft||item.variant, config=recipeChoices(product);
+    if(!config){holder.appendChild(el('small','Không có cấu hình hợp lệ.'));return holder;}
+    config.fields.forEach(field=>{
+        const wrap=el('div','','sale-field');wrap.appendChild(el('label',field.label));
+        if(field.kind==='multi'){
+            const target=field.key==='toppings'?variant.toppings:variant.extras;
+            const list=document.createElement('div');list.className='sale-choice-list';
+            field.options.forEach(option=>{const label=document.createElement('label');label.className='sale-choice-row';const text=document.createElement('span');text.className='sale-choice-text';const name=document.createElement('span');name.className='sale-choice-name';name.textContent=option.label;const price=document.createElement('span');price.className='sale-choice-price';price.textContent=option.price?money(option.price):'';text.append(name,price);const check=document.createElement('input');check.type='checkbox';check.checked=target.some(value=>String(value)===String(option.value));check.addEventListener('change',()=>{const value=Number(option.value),index=target.indexOf(value);if(check.checked&&index<0)target.push(value);if(!check.checked&&index>=0)target.splice(index,1);});label.append(text,check);list.appendChild(label);});
+            wrap.appendChild(list);
+        }else if(field.kind==='substitution'){
+            const select=document.createElement('select');select.appendChild(new Option('Không thay thế',''));field.options.forEach((option,index)=>select.appendChild(new Option(option.label,index)));const current=variant.substitutions?.[0];if(current)select.value=String(field.options.findIndex(option=>Number(option.fromId)===Number(current.from)&&Number(option.toId)===Number(current.to)));select.addEventListener('change',()=>{variant.substitutions=[];if(select.value!==''){const option=field.options[Number(select.value)];variant.substitutions=[{from:option.fromId,to:option.toId}];}});wrap.appendChild(select);
+        }else{
+            const select=document.createElement('select');field.options.forEach(option=>select.appendChild(new Option(option.label,option.value)));const current=field.key==='size'?variant.size:variant.options[field.key.substring(7)];if(current!==undefined)select.value=current;select.addEventListener('change',()=>{if(field.key==='size')variant.size=select.value;else variant.options[field.key.substring(7)]=select.value;});wrap.appendChild(select);
+        }
+        holder.appendChild(wrap);
+    });
+    const actions=el('div','','sale-modal-actions');const cancel=el('button','Hủy','sale-btn');cancel.type='button';cancel.onclick=()=>cancelCartVariant(item.lineId);const save=el('button','Lưu','sale-btn primary');save.type='button';save.onclick=()=>saveCartVariant(item.lineId);actions.append(cancel,save);holder.appendChild(actions);return holder;
+}
+
+function changeQuantity(lineId, delta) {
+    const item = saleCart.find(i => i.lineId === lineId);
     const product = item ? getProduct(item.id) : null;
 
     if (!item || !product) return;
@@ -818,8 +876,8 @@ function changeQuantity(itemKey, delta) {
     const next = item.quantity + delta;
 
     if (next <= 0) {
-        saleCart = saleCart.filter(i => i.variantKey !== itemKey);
-    } else if (next <= product.stock) {
+        saleCart = saleCart.filter(i => i.lineId !== lineId);
+    } else if (product.recipe_enabled || next <= product.stock) {
         item.quantity = next;
     } else {
         SalesUI.notify("Không đủ tồn kho hiện tại.");
@@ -829,9 +887,21 @@ function changeQuantity(itemKey, delta) {
     renderSale();
 }
 
-function removeCartItem(itemKey) {
-    saleCart = saleCart.filter(i => i.variantKey !== itemKey);
+function removeCartItem(lineId) {
+    saleCart = saleCart.filter(i => i.lineId !== lineId);
     renderSale();
+}
+
+function variantDetails(product, variant){
+    if(!variant)return [];
+    const recipe=product.recipe_data||{},details=[];
+    if(variant.size)details.push('Size '+variant.size);
+    Object.entries(variant.options||{}).forEach(([code,value])=>{const choice=recipe.options?.[code]?.choices?.find(c=>String(c.code)===String(value));if(choice)details.push(code+': '+(choice.label||value));});
+    [['toppings','Topping'],['extras','Thêm']].forEach(([key,label])=>{const catalog=key==='toppings'?(recipe.toppings||[]):(recipe.extras_catalog||[]);const names=(variant[key]||[]).map(id=>catalog.find(line=>Number(line.product_id)===Number(id))).filter(Boolean).map(line=>String(line.label||line.name||('SP '+line.product_id)));if(names.length)details.push(label+': '+names.join(', '));});
+    if((variant.substitutions||[]).length)details.push('Có nguyên liệu thay thế');
+    if((variant.removals||[]).length)details.push('Bỏ nguyên liệu');
+    if(variant.note)details.push('Ghi chú: '+variant.note);
+    return details;
 }
 
 window.salesPaymentBank = <?=json_encode($salesPaymentBank,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?>;
@@ -882,15 +952,19 @@ function renderCart() {
         const nameWrap=el("div","","v611-product-name");nameWrap.appendChild(cartPhoto);nameWrap.appendChild(el("strong", product.name));info.appendChild(nameWrap);
         const unitLabel = (product.unit && String(product.unit).trim()) ? String(product.unit).trim() : "Chưa cập nhật";
         const unitPrice = Number(item.variant?.price_breakdown?.unit_price ?? product.price);
-        const variantLabel = item.variant?.size ? " · Size " + item.variant.size : "";
-        info.appendChild(el("small", money(unitPrice) + " / " + unitLabel + variantLabel));
+        info.appendChild(el("small", money(unitPrice) + " / " + unitLabel));
+        if(item.editing){
+            info.appendChild(renderVariantEditor(item,product));
+        }else{
+            variantDetails(product,item.variant).forEach(detail=>info.appendChild(el("small",detail)));
+        }
 
         const qty = el("div", "", "sale-qty");
 
         const minus = el("button", "−");
         minus.type = "button";
         minus.addEventListener("click", () =>
-            changeQuantity(item.variantKey, -1)
+            changeQuantity(item.lineId, -1)
         );
 
         const quantity = el("span", item.quantity);
@@ -898,7 +972,7 @@ function renderCart() {
         const plus = el("button", "+");
         plus.type = "button";
         plus.addEventListener("click", () =>
-            changeQuantity(item.variantKey, 1)
+            changeQuantity(item.lineId, 1)
         );
 
         qty.append(minus, quantity, plus);
@@ -911,12 +985,17 @@ function renderCart() {
             money(unitPrice * item.quantity)
         ));
 
+        const itemActions = el("div", "", "sale-cart-item-actions");
+        if(item.variant && !item.editing){
+            const edit=el("button","✎","sale-remove");edit.type="button";edit.title="Chỉnh sửa món";edit.setAttribute("aria-label","Chỉnh sửa món");edit.addEventListener("click",()=>editCartItem(item.lineId));itemActions.appendChild(edit);
+        }
         const remove = el("button", "Xóa", "sale-remove");
         remove.type = "button";
         remove.addEventListener("click", () =>
-            removeCartItem(item.variantKey)
+            removeCartItem(item.lineId)
         );
-        right.appendChild(remove);
+        itemActions.appendChild(remove);
+        right.appendChild(itemActions);
 
         row.append(info, right);
         holder.appendChild(row);
@@ -971,6 +1050,7 @@ function renderSale() {
 
 async function checkout() {
     if (checkoutPending) return;
+    if (saleCart.some(item => item.editing)) { SalesUI.notify('Hãy lưu hoặc hủy phần tùy chỉnh trước khi thanh toán.'); return; }
     if (!saleCart.length) { SalesUI.notify('Giỏ hàng đang trống.'); return; }
     const totals=getTotals();
     if(totals.percent<0||totals.percent>100){SalesUI.notify('Giảm giá phải từ 0% đến 100%.');return;}
@@ -1095,6 +1175,20 @@ byId("cashReceived").addEventListener("input", () => { requestAnimationFrame(ren
 byId("cashReceived").addEventListener("blur", renderPayment);
 byId("cashReceived").addEventListener("change", renderPayment);
 byId("paymentMethod").addEventListener("change", () => { byId('saleTransferVerified').checked=false;renderPayment(); });
+let saleLeavingAllowed=false;
+function allowSaleLeave(){saleLeavingAllowed=true;}
+window.addEventListener('beforeunload',event=>{
+    if(saleLeavingAllowed||checkoutPending||saleCart.length===0)return;
+    event.preventDefault();event.returnValue='Bạn đang có đơn hàng chưa thanh toán. Nếu rời khỏi trang, thông tin đơn hàng hiện tại có thể bị mất.';
+});
+document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if(!link||saleLeavingAllowed||checkoutPending||saleCart.length===0)return;
+    const href=link.getAttribute('href')||'';
+    if(!href||href.startsWith('#')||link.target==='_blank'||href.startsWith('javascript:'))return;
+    event.preventDefault();
+    SalesUI.confirm('Bạn đang có đơn hàng chưa thanh toán!\n\nNếu rời khỏi trang, thông tin đơn hàng hiện tại có thể bị mất. Bạn có chắc chắn muốn rời khỏi trang không?',{title:'Đơn hàng chưa thanh toán',confirmText:'Rời khỏi'}).then(ok=>{if(ok){allowSaleLeave();window.location.assign(link.href);}});
+});
 
 byId("clearCartBtn").addEventListener("click", async () => {
     if (!saleCart.length) return;

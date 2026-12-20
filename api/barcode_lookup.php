@@ -17,12 +17,12 @@ try {
  $code=trim($code);
  if(!preg_match('/^[\x21-\x7e]{3,80}$/',$code)) barcode_json(400,['ok'=>false,'message'=>'Mã vạch không hợp lệ.']);
  $sql=$mode==='sales'
-  ? 'SELECT p.product_id AS id,p.product_name AS name,p.barcode,c.category_name AS category,p.selling_price AS price,p.stock_quantity AS stock,p.unit,p.item_type,p.recipe_enabled,p.recipe_data,p.image_path FROM products p JOIN categories c ON c.category_id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=? AND p.status=1 AND c.status=1 AND p.item_type IN (\'goods\',\'prepared\') AND (p.barcode=? OR REPLACE(p.barcode,\' \',\'\')=? OR CAST(p.product_id AS CHAR)=?) LIMIT 1'
+  ? 'SELECT p.product_id AS id,p.product_name AS name,p.barcode,c.category_name AS category,p.selling_price AS price,p.stock_quantity AS stock,p.unit,p.item_type,p.recipe_enabled,p.recipe_data,p.image_path FROM products p JOIN categories c ON c.category_id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=? AND p.status=1 AND c.status=1 AND (p.item_type IN (\'goods\',\'prepared\') OR (p.item_type IN (\'ingredient\',\'topping\',\'packaging\') AND p.selling_price>0)) AND (p.barcode=? OR REPLACE(p.barcode,\' \',\'\')=? OR CAST(p.product_id AS CHAR)=?) LIMIT 1'
   : 'SELECT p.product_id AS id,p.product_name AS name,p.barcode,p.stock_quantity AS stock,p.cost_price AS cost,p.image_path FROM products p WHERE p.store_id=? AND p.status=1 AND (p.barcode=? OR REPLACE(p.barcode,\' \',\'\')=? OR CAST(p.product_id AS CHAR)=?) LIMIT 1';
  $stmt=sales_db()->prepare($sql);$stmt->execute([$store,$code,str_replace(' ','',$code),$code]);$product=$stmt->fetch();
  if(!$product && preg_match('/^SP(\d+)(?:-\d+)?$/i',$code,$m)){
   $sql2=$mode==='sales'
-   ? 'SELECT p.product_id AS id,p.product_name AS name,p.barcode,c.category_name AS category,p.selling_price AS price,p.stock_quantity AS stock,p.unit,p.item_type,p.recipe_enabled,p.recipe_data,p.image_path FROM products p JOIN categories c ON c.category_id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=? AND p.status=1 AND c.status=1 AND p.item_type IN (\'goods\',\'prepared\') AND p.product_id=? LIMIT 1'
+   ? 'SELECT p.product_id AS id,p.product_name AS name,p.barcode,c.category_name AS category,p.selling_price AS price,p.stock_quantity AS stock,p.unit,p.item_type,p.recipe_enabled,p.recipe_data,p.image_path FROM products p JOIN categories c ON c.category_id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=? AND p.status=1 AND c.status=1 AND (p.item_type IN (\'goods\',\'prepared\') OR (p.item_type IN (\'ingredient\',\'topping\',\'packaging\') AND p.selling_price>0)) AND p.product_id=? LIMIT 1'
    : 'SELECT p.product_id AS id,p.product_name AS name,p.barcode,p.stock_quantity AS stock,p.cost_price AS cost,p.image_path FROM products p WHERE p.store_id=? AND p.status=1 AND p.product_id=? LIMIT 1';
   $stmt=sales_db()->prepare($sql2);$stmt->execute([$store,(int)$m[1]]);$product=$stmt->fetch();
  }

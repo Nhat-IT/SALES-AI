@@ -311,6 +311,10 @@ async function withLoading(task,message='Đang xử lý...'){
  finally{loading(false)}
 }
 function confirmDialog(message,options={}){return new Promise(resolve=>{
+ const lockDialog=document.getElementById('salesIdleDialog');
+ const lockWasOpen=Boolean(lockDialog?.open);
+ // Dialog khóa dùng top layer của trình duyệt, nên phải đóng tạm để hộp xác nhận nhận được thao tác.
+ if(lockWasOpen)lockDialog.close();
  const overlay=document.createElement('div');overlay.className='sales-confirm-overlay';
  const card=document.createElement('div');card.className='sales-confirm-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
  const title=document.createElement('h3');title.id='salesConfirmTitle-'+Date.now();title.textContent=window.SalesI18n?.translate?.(options.title||'Xác nhận thao tác')??(options.title||'Xác nhận thao tác');card.setAttribute('aria-labelledby',title.id);
@@ -318,7 +322,8 @@ function confirmDialog(message,options={}){return new Promise(resolve=>{
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent=options.cancelText||(window.SalesI18n?.translate?.('Hủy')??'Hủy');
  const ok=document.createElement('button');ok.type='button';ok.className=options.danger?'primary danger':'primary';ok.textContent=options.confirmText||(window.SalesI18n?.translate?.('Xác nhận')??'Xác nhận');
  const previous=document.activeElement;let settled=false;
- function finish(value){if(settled)return;settled=true;overlay.remove();document.removeEventListener('keydown',onKey,true);if(previous&&previous.isConnected&&previous.focus)previous.focus();resolve(value)}
+ function restoreLock(){if(lockWasOpen&&lockDialog?.isConnected&&!lockDialog.open){lockDialog.showModal();lockDialog.querySelector('input[name="pin"]')?.focus();return true}return false}
+ function finish(value){if(settled)return;settled=true;overlay.remove();document.removeEventListener('keydown',onKey,true);if(!value&&!restoreLock()&&previous&&previous.isConnected&&previous.focus)previous.focus();resolve(value)}
  function onKey(e){if(e.key==='Tab'){const focusable=[cancel,ok];const current=focusable.indexOf(document.activeElement);if(current!==-1){e.preventDefault();focusable[(current+(e.shiftKey?-1:1)+2)%2].focus()}}}
  cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);
  actions.append(cancel,ok);card.append(title,msg,actions);overlay.appendChild(card);document.body.appendChild(overlay);document.addEventListener('keydown',onKey,true);cancel.focus();
