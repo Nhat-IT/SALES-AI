@@ -1,0 +1,95 @@
+SALES AI — TÀI KHOẢN DỮ LIỆU MẪU (TUẦN 8, GIAI ĐOẠN 2)
+================================================================================
+
+CHỈ SỬ DỤNG VỚI database/seed_demo_phase2.sql ĐƯỢC GỬI KÈM!
+Không đưa file này vào htdocs/ hoặc chia sẻ công khai. Không sử dụng trên môi trường thật.
+Các mật khẩu này là mật khẩu TẠM. Khi đăng nhập lần đầu sẽ yêu cầu đổi mật khẩu và tạo PIN.
+Tài khoản Super Admin hiện tại KHÔNG bị thay đổi và không nằm trong file này.
+Khuyến nghị import vào bản sao DB sales_ai_db đã chạy đủ migration Giai đoạn 1.
+
+CỬA HÀNG 1: DEMO W8 2026 - Cửa hàng tiện lợi Bình Minh
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | demo_s01_owner01     | Sa!-t1qdaoT1q2F5qeLkQ9Z
+QUẢN LÝ          | demo_s01_mgr01       | Sa!RVWuo5LAQH8x3UnUlw9Z
+QUẢN LÝ          | demo_s01_mgr02       | Sa!qUc50l-hnHTDIWbzHA9Z
+NHÂN VIÊN        | demo_s01_emp01       | Sa!qhAADY0G5dIv4NAs0A9Z
+NHÂN VIÊN        | demo_s01_emp02       | Sa!kzJKKEK0jCttOHytEw9Z
+NHÂN VIÊN        | demo_s01_emp03       | Sa!XPscon0ec5H1Li-5Sg9Z
+NHÂN VIÊN        | demo_s01_emp04       | Sa!VG6x1uhLlKrDAVQXgg9Z
+NHÂN VIÊN        | demo_s01_emp05       | Sa!S8W8jucFSmSlSnW0Sg9Z
+NHÂN VIÊN        | demo_s01_emp06       | Sa!AxerhorasIJGP1io8w9Z
+NHÂN VIÊN        | demo_s01_emp07       | Sa!y1FoGqNYmArQextL6w9Z
+NHÂN VIÊN        | demo_s01_emp08       | Sa!shhzosmVwKTN9CXKzg9Z
+
+CỬA HÀNG id 4: DEMO W8 2026 - Siêu thị mini An Phú
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | demo_s02_owner01     | Sieuthianphu01@
+QUẢN LÝ          | demo_s02_mgr01       | NVsieuthianphu02@
+QUẢN LÝ          | demo_s02_mgr02       | Sa!ByLjcIjZxAgWPtFueg9Z
+NHÂN VIÊN        | demo_s02_emp01       | NVsieuthianphu02@
+NHÂN VIÊN        | demo_s02_emp02       | Sa!nEe9-kO215L71CQrZQ9Z
+NHÂN VIÊN        | demo_s02_emp03       | Sa!bcWfKF7w27F8TfgJDQ9Z
+NHÂN VIÊN        | demo_s02_emp04       | Sa!eygvk5KGNW03kACXiA9Z
+NHÂN VIÊN        | demo_s02_emp05       | Sa!Nou5vAkEvd-kwlOIig9Z
+NHÂN VIÊN        | demo_s02_emp06       | Sa!C4A-bIaRxpJ1PzqdZw9Z
+NHÂN VIÊN        | demo_s02_emp07       | Sa!b2P3c3pSW0Qd5lRWuw9Z
+NHÂN VIÊN        | demo_s02_emp08       | Sa!e7_AHDzBE3xnkQk4aQ9Z
+
+CỬA HÀNG 3: DEMO W8 2026 - Cửa hàng Nhật Ý
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | demo_s03_owner01     | Sa!iFefhpNsPmjxie6B-Q9Z
+QUẢN LÝ          | demo_s03_mgr01       | Sa!Fic5rhCL86xy5JQ2yg9Z
+QUẢN LÝ          | demo_s03_mgr02       | Sa!vmv3BsfkiqzzVMtxmA9Z
+NHÂN VIÊN        | demo_s03_emp01       | Sa!4gZM2OloFtCL-xj9Bw9Z
+NHÂN VIÊN        | demo_s03_emp02       | Sa!yDG5678eWIMfcxmN0g9Z
+NHÂN VIÊN        | demo_s03_emp03       | Sa!_05B7_7ZpGGPShlZwQ9Z
+NHÂN VIÊN        | demo_s03_emp04       | Sa!A1dN26-6VrCGQKhdlw9Z
+NHÂN VIÊN        | demo_s03_emp05       | Sa!3Mf3jNR2Nn5SM8jlXA9Z
+NHÂN VIÊN        | demo_s03_emp06       | Sa!41BzGhx6nSROSn3KDw9Z
+NHÂN VIÊN        | demo_s03_emp07       | Sa!NRkfCn3_4MmY2hJ-Yg9Z
+NHÂN VIÊN        | demo_s03_emp08       | Sa!i4KFk8aIBupH5ecISw9Z
+
+CỬA HÀNG 4: DEMO W8 2026 - Bách hóa Miền Tây
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | demo_s04_owner01     | Sa!ylTaHTSDX3fg5ORkzw9Z
+QUẢN LÝ          | demo_s04_mgr01       | Sa!8tpDhC0z-arU1mW_TQ9Z
+QUẢN LÝ          | demo_s04_mgr02       | Sa!LRLfEadW0Rh_T5tgHA9Z
+NHÂN VIÊN        | demo_s04_emp01       | Sa!OEAUjzBppqcZQfEarg9Z
+NHÂN VIÊN        | demo_s04_emp02       | Sa!g4KuJdWhno2BstsKiA9Z
+NHÂN VIÊN        | demo_s04_emp03       | Sa!bQGdDh8Js_Ma4Jy2pg9Z
+NHÂN VIÊN        | demo_s04_emp04       | Sa!Nd7UdDG-2HoPaXCRLQ9Z
+NHÂN VIÊN        | demo_s04_emp05       | Sa!mjjyQ4VxA3-uM20PGw9Z
+NHÂN VIÊN        | demo_s04_emp06       | Sa!43Bv0QybXX85lecAEw9Z
+NHÂN VIÊN        | demo_s04_emp07       | Sa!LEyti1sv8sS2Ws0ZdA9Z
+NHÂN VIÊN        | demo_s04_emp08       | Sa!VT0VnXAwld5e3IXcig9Z
+
+CỬA HÀNG 5: DEMO W8 2026 - Tạp hóa Xanh Việt
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | demo_s05_owner01     | Sa!9HkldDqHlkWapNA_FQ9Z
+QUẢN LÝ          | demo_s05_mgr01       | Sa!NQwzwUId5ObFgByokA9Z
+QUẢN LÝ          | demo_s05_mgr02       | Sa!KXhw2uhdIxkuezdvXw9Z
+NHÂN VIÊN        | demo_s05_emp01       | Sa!0Jk2LA7tn4fhS9mjcQ9Z
+NHÂN VIÊN        | demo_s05_emp02       | Sa!ihcfSwpF4d1d9nvCqA9Z
+NHÂN VIÊN        | demo_s05_emp03       | Sa!7XSZcgF78CJy9rlnPg9Z
+NHÂN VIÊN        | demo_s05_emp04       | Sa!TRgLOPv5XcFNaGXVhA9Z
+NHÂN VIÊN        | demo_s05_emp05       | Sa!BnflgJ59dmn73hzJEQ9Z
+NHÂN VIÊN        | demo_s05_emp06       | Sa!xYxJEJ-tGr4i_jxgWg9Z
+NHÂN VIÊN        | demo_s05_emp07       | Sa!Sv-Gxla-X5aYkIJIUg9Z
+NHÂN VIÊN        | demo_s05_emp08       | Sa!ubj6AM7TE0qKOnHHnQ9Z
+
+CỬA HÀNG 6: Cà Phê Tĩnh An
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | adminngoctu		| Ngoctuadmin@123456
+QUẢN LÝ          | thannv01		| Thannv01123456@
+QUẢN LÝ          |       		| 
+NHÂN VIÊN        |     			| 
+
+CỬA HÀNG 7: Sam House Coffee
+------------------------------------------------------------------------------
+CHỦ CỬA HÀNG     | lansam		| Lansam12345@
+QUẢN LÝ          |     			| 
+QUẢN LÝ          |       		| 
+NHÂN VIÊN        |     			| 
+
+
+LƯU Ý: Không gửi mật khẩu qua nhật ký, ảnh chụp công khai hoặc email không bảo mật.

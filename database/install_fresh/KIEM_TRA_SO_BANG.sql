@@ -1,3 +1,5 @@
--- Read only: confirm all 22 tables installed (11 core + 11 extensions).
+-- Kiem tra sau khi import 00-04
 USE `sales_ai_db`;
+SELECT COUNT(*) AS so_bang FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE();
+SELECT TABLE_NAME, COUNT(*) AS so_cot FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() GROUP BY TABLE_NAME ORDER BY TABLE_NAME;
 SHOW TABLES;

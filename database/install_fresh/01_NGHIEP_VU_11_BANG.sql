@@ -1,169 +1,169 @@
--- 01 | 11 bang nghiep vu theo Chi tiet database.docx; KHONG co INSERT.
+-- SALES AI | CSDL rong theo schema dump chuan | Khong co du lieu mau.
 USE `sales_ai_db`;
 
-CREATE TABLE IF NOT EXISTS `users` (
- `user_id` INT AUTO_INCREMENT PRIMARY KEY,
- `full_name` VARCHAR(100) NOT NULL,
- `username` VARCHAR(50) NOT NULL UNIQUE,
- `password` VARCHAR(255) NOT NULL,
- `email` VARCHAR(100) NULL,
- `phone` VARCHAR(15) NULL,
- `role` ENUM('admin','manager','employee') NOT NULL DEFAULT 'employee',
- `status` TINYINT NOT NULL DEFAULT 1,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
- INDEX `idx_users_role_status` (`role`,`status`)
-) ENGINE=InnoDB;
+-- Bang `users`
+CREATE TABLE `users` (
+  `user_id` int(11) NOT NULL,
+  `full_name` varchar(100) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
+  `lock_pin_hash` varchar(255) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `phone` varchar(15) DEFAULT NULL,
+  `avatar_path` varchar(255) DEFAULT NULL,
+  `role` enum('super_admin','store_admin','manager','employee','admin') NOT NULL DEFAULT 'employee',
+  `status` tinyint(4) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `store_id` int(11) DEFAULT NULL,
+  `ui_locale` varchar(8) NOT NULL DEFAULT 'vi'
+) ;
 
-CREATE TABLE IF NOT EXISTS `categories` (
- `category_id` INT AUTO_INCREMENT PRIMARY KEY,
- `category_name` VARCHAR(100) NOT NULL,
- `description` TEXT NULL,
- `status` TINYINT NOT NULL DEFAULT 1,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- INDEX `idx_categories_status_name` (`status`,`category_name`)
-) ENGINE=InnoDB;
+-- Bang `categories`
+CREATE TABLE `categories` (
+  `category_id` int(11) NOT NULL,
+  `category_name` varchar(100) NOT NULL,
+  `description` text DEFAULT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `customers` (
- `customer_id` INT AUTO_INCREMENT PRIMARY KEY,
- `customer_name` VARCHAR(100) NOT NULL,
- `phone` VARCHAR(15) NULL,
- `email` VARCHAR(100) NULL,
- `address` VARCHAR(255) NULL,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- INDEX `idx_customers_name` (`customer_name`),
- INDEX `idx_customers_phone` (`phone`)
-) ENGINE=InnoDB;
+-- Bang `customers`
+CREATE TABLE `customers` (
+  `customer_id` int(11) NOT NULL,
+  `customer_name` varchar(100) NOT NULL,
+  `phone` varchar(15) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `suppliers` (
- `supplier_id` INT AUTO_INCREMENT PRIMARY KEY,
- `supplier_name` VARCHAR(150) NOT NULL,
- `phone` VARCHAR(15) NULL,
- `email` VARCHAR(100) NULL,
- `address` VARCHAR(255) NULL,
- `tax_code` VARCHAR(30) NULL,
- `status` TINYINT NOT NULL DEFAULT 1,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- INDEX `idx_suppliers_status_name` (`status`,`supplier_name`)
-) ENGINE=InnoDB;
+-- Bang `suppliers`
+CREATE TABLE `suppliers` (
+  `supplier_id` int(11) NOT NULL,
+  `supplier_name` varchar(150) NOT NULL,
+  `phone` varchar(15) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `tax_code` varchar(30) DEFAULT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `products` (
- `product_id` INT AUTO_INCREMENT PRIMARY KEY,
- `category_id` INT NOT NULL,
- `supplier_id` INT NULL,
- `product_name` VARCHAR(150) NOT NULL,
- `barcode` VARCHAR(100) NULL UNIQUE,
- `description` TEXT NULL,
- `cost_price` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `selling_price` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `stock_quantity` INT NOT NULL DEFAULT 0,
- `min_stock` INT NOT NULL DEFAULT 0,
- `unit` VARCHAR(30) NULL,
- `status` TINYINT NOT NULL DEFAULT 1,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
- INDEX `idx_products_category` (`category_id`),
- INDEX `idx_products_supplier` (`supplier_id`),
- INDEX `idx_products_status_name` (`status`,`product_name`),
- CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT `fk_products_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`supplier_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `products`
+CREATE TABLE `products` (
+  `product_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  `supplier_id` int(11) DEFAULT NULL,
+  `product_name` varchar(150) NOT NULL,
+  `barcode` varchar(100) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `cost_price` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `selling_price` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `stock_quantity` int(11) NOT NULL DEFAULT 0,
+  `min_stock` int(11) NOT NULL DEFAULT 0,
+  `unit` varchar(30) DEFAULT NULL,
+  `item_type` varchar(20) NOT NULL DEFAULT 'goods',
+  `recipe_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `recipe_data` longtext DEFAULT NULL CHECK (`recipe_data` is null or json_valid(`recipe_data`)),
+  `status` tinyint(4) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `sales_orders` (
- `order_id` INT AUTO_INCREMENT PRIMARY KEY,
- `order_code` VARCHAR(30) NOT NULL UNIQUE,
- `customer_id` INT NULL,
- `user_id` INT NOT NULL,
- `order_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- `total_amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `discount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `final_amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `payment_method` VARCHAR(30) NULL,
- `payment_status` VARCHAR(30) NOT NULL DEFAULT 'unpaid',
- `order_status` VARCHAR(30) NOT NULL DEFAULT 'pending',
- `note` TEXT NULL,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- INDEX `idx_sales_customer` (`customer_id`),
- INDEX `idx_sales_user` (`user_id`),
- INDEX `idx_sales_date_status` (`order_date`,`order_status`),
- INDEX `idx_sales_payment_status` (`payment_status`),
- CONSTRAINT `fk_sales_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT `fk_sales_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `sales_orders`
+CREATE TABLE `sales_orders` (
+  `order_id` int(11) NOT NULL,
+  `order_code` varchar(30) NOT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `user_id` int(11) NOT NULL,
+  `order_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `total_amount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `discount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `final_amount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `payment_method` varchar(30) DEFAULT NULL,
+  `payment_status` varchar(30) NOT NULL DEFAULT 'unpaid',
+  `order_status` varchar(30) NOT NULL DEFAULT 'pending',
+  `note` text DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `store_id` int(11) NOT NULL,
+  `checkout_token` char(36) DEFAULT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `sales_order_details` (
- `detail_id` INT AUTO_INCREMENT PRIMARY KEY,
- `order_id` INT NOT NULL,
- `product_id` INT NOT NULL,
- `quantity` INT NOT NULL,
- `unit_price` DECIMAL(15,2) NOT NULL,
- `discount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `subtotal` DECIMAL(15,2) NOT NULL,
- INDEX `idx_sales_details_order` (`order_id`),
- INDEX `idx_sales_details_product` (`product_id`),
- CONSTRAINT `fk_sales_details_order` FOREIGN KEY (`order_id`) REFERENCES `sales_orders` (`order_id`) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT `fk_sales_details_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `sales_order_details`
+CREATE TABLE `sales_order_details` (
+  `detail_id` int(11) NOT NULL,
+  `order_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `unit_price` decimal(15,2) NOT NULL,
+  `discount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `subtotal` decimal(15,2) NOT NULL,
+  `store_id` int(11) NOT NULL,
+  `product_name_snapshot` varchar(150) DEFAULT NULL,
+  `variant_data` longtext DEFAULT NULL CHECK (`variant_data` is null or json_valid(`variant_data`)),
+  `recipe_snapshot` longtext DEFAULT NULL CHECK (`recipe_snapshot` is null or json_valid(`recipe_snapshot`))
+);
 
-CREATE TABLE IF NOT EXISTS `purchase_orders` (
- `purchase_id` INT AUTO_INCREMENT PRIMARY KEY,
- `purchase_code` VARCHAR(30) NOT NULL UNIQUE,
- `supplier_id` INT NOT NULL,
- `user_id` INT NOT NULL,
- `purchase_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- `total_amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
- `purchase_status` VARCHAR(30) NOT NULL DEFAULT 'pending',
- `note` TEXT NULL,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- INDEX `idx_purchases_supplier` (`supplier_id`),
- INDEX `idx_purchases_user` (`user_id`),
- INDEX `idx_purchases_date_status` (`purchase_date`,`purchase_status`),
- CONSTRAINT `fk_purchases_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`supplier_id`) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT `fk_purchases_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `purchase_orders`
+CREATE TABLE `purchase_orders` (
+  `purchase_id` int(11) NOT NULL,
+  `purchase_code` varchar(30) NOT NULL,
+  `supplier_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `purchase_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `total_amount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `purchase_status` varchar(30) NOT NULL DEFAULT 'pending',
+  `note` text DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `purchase_order_details` (
- `detail_id` INT AUTO_INCREMENT PRIMARY KEY,
- `purchase_id` INT NOT NULL,
- `product_id` INT NOT NULL,
- `quantity` INT NOT NULL,
- `unit_price` DECIMAL(15,2) NOT NULL,
- `subtotal` DECIMAL(15,2) NOT NULL,
- INDEX `idx_purchase_details_purchase` (`purchase_id`),
- INDEX `idx_purchase_details_product` (`product_id`),
- CONSTRAINT `fk_purchase_details_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchase_orders` (`purchase_id`) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT `fk_purchase_details_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `purchase_order_details`
+CREATE TABLE `purchase_order_details` (
+  `detail_id` int(11) NOT NULL,
+  `purchase_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `purchase_unit` varchar(30) DEFAULT NULL,
+  `conversion_factor` decimal(18,6) DEFAULT NULL,
+  `base_quantity` int(11) DEFAULT NULL,
+  `unit_price` decimal(15,2) NOT NULL,
+  `subtotal` decimal(15,2) NOT NULL,
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `inventory_transactions` (
- `transaction_id` INT AUTO_INCREMENT PRIMARY KEY,
- `product_id` INT NOT NULL,
- `user_id` INT NOT NULL,
- `transaction_type` ENUM('import','export','adjustment') NOT NULL,
- `quantity` INT NOT NULL,
- `reference_type` VARCHAR(30) NULL,
- `reference_id` INT NULL,
- `transaction_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- `note` TEXT NULL,
- INDEX `idx_inventory_product_date` (`product_id`,`transaction_date`),
- INDEX `idx_inventory_user` (`user_id`),
- INDEX `idx_inventory_reference` (`reference_type`,`reference_id`),
- CONSTRAINT `fk_inventory_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT `fk_inventory_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `inventory_transactions`
+CREATE TABLE `inventory_transactions` (
+  `transaction_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `transaction_type` enum('import','export','adjustment') NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `reference_type` varchar(30) DEFAULT NULL,
+  `reference_id` int(11) DEFAULT NULL,
+  `transaction_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `note` text DEFAULT NULL,
+  `store_id` int(11) NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS `forecasts` (
- `forecast_id` INT AUTO_INCREMENT PRIMARY KEY,
- `product_id` INT NOT NULL,
- `forecast_date` DATE NOT NULL,
- `period_start` DATE NOT NULL,
- `period_end` DATE NOT NULL,
- `predicted_quantity` DECIMAL(15,2) NOT NULL,
- `actual_quantity` INT NULL,
- `model_name` VARCHAR(100) NULL,
- `evaluation_metric` DECIMAL(10,4) NULL,
- `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- INDEX `idx_forecasts_product_period` (`product_id`,`period_start`,`period_end`),
- INDEX `idx_forecasts_date` (`forecast_date`),
- CONSTRAINT `fk_forecasts_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Bang `forecasts`
+CREATE TABLE `forecasts` (
+  `forecast_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `forecast_date` date NOT NULL,
+  `period_start` date NOT NULL,
+  `period_end` date NOT NULL,
+  `predicted_quantity` decimal(15,2) NOT NULL,
+  `actual_quantity` int(11) DEFAULT NULL,
+  `model_name` varchar(100) DEFAULT NULL,
+  `evaluation_metric` decimal(10,4) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `store_id` int(11) NOT NULL
+)
