@@ -33,8 +33,8 @@ Mục tiêu của hệ thống là tập trung dữ liệu bán hàng và tồn 
 
 - **Tên hệ thống:** SALES AI
 - **Tên đề tài:** Xây dựng hệ thống website quản lý bán hàng và dự báo nhu cầu sản phẩm bằng trí tuệ nhân tạo
-- **Tác giả/maintainer ghi trong source:** Phạm Huỳnh Nhật Ý
-- **MSSV ghi trong README trước:** 22050004
+- **Tác giả:** Phạm Huỳnh Nhật Ý
+- **MSSV:** 22050004
 - **Mục đích:** Đồ án tốt nghiệp
 - **URL chạy cục bộ:** `http://localhost/sales_ai/`
 - **Trang đăng nhập:** `http://localhost/sales_ai/login.php`
@@ -537,17 +537,7 @@ Tài liệu chi tiết về thuật toán: [`THUAT_TOAN_AI.md`](THUAT_TOAN_AI.md
 
 ---
 
-## 11. Thông tin chưa thể xác minh
-
-Các điểm sau chưa thể xác nhận hoàn toàn chỉ từ source hiện tại:
-
-1. Chưa có kiểm thử toàn bộ hành trình thực tế `trình duyệt → Apache → PHP → Python → MySQL` trên một máy XAMPP sạch.
-2. File `database/TAI_KHOAN_MAU_SALES_AI_GD2.txt` tham chiếu `database/seed_demo_phase2.sql`, nhưng file seed này không có trong repository hiện tại. Vì vậy không ghi mật khẩu cụ thể vào README và không cam kết mọi tài khoản trong TXT đăng nhập được với `database/sales_ai_db.sql`.
-3. Chưa có một phiên bản XAMPP tối thiểu được kiểm thử toàn diện; PHP `8.5.12` và MariaDB `10.11.16` là thông tin được ghi trong header của dump.
-4. Độ chính xác dự báo chưa được chứng minh trên dữ liệu kinh doanh dài hạn hoặc dữ liệu ngoài bộ demo.
-5. Các file trong `database/legacy_upgrades/` là lịch sử migration; không dùng chúng làm quy trình cài đặt mới nếu chưa có kế hoạch nâng cấp riêng.
-
-Các tài liệu liên quan:
+## 11. Các tài liệu liên quan:
 
 - [`HUONG_DAN_CAI_DAT.md`](HUONG_DAN_CAI_DAT.md)
 - [`THUAT_TOAN_AI.md`](THUAT_TOAN_AI.md)
