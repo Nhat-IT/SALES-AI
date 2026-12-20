@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);
+http_response_code(503);
+?>
+<?php require_once __DIR__.'/includes/locale.php'; ?>
+<!doctype html><html lang="<?=sales_locale()?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>503 | SALES AI</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f1f5fb;color:#172b4d}main{max-width:530px;width:100%;background:white;border:1px solid #e2e8f0;border-radius:18px;padding:45px 35px;text-align:center;box-shadow:0 15px 40px #0f172a0b}.code{font-size:76px;font-weight:800;line-height:1;color:#2563eb}h1{font-size:24px}p{color:#64748b;line-height:1.7}a{display:inline-block;margin-top:14px;padding:12px 18px;background:#2563eb;color:white;text-decoration:none;border-radius:9px;font-weight:600}a:hover{background:#1d4ed8}</style></head><body><main><div class="code">503</div><h1><?=ui('Hệ thống tạm thời gián đoạn','System temporarily unavailable')?></h1><p><?=ui('Không thể kết nối dịch vụ. Vui lòng thử lại sau hoặc kiểm tra MySQL.','Unable to connect to the service. Try again or check MySQL.')?></p><a href="dashboard.php"><?=ui('Về trang tổng quan','Back to dashboard')?></a></main></body></html>

@@ -1,0 +1,47 @@
+/* Profile approval page only. */
+.profile-review-page .page-content{max-width:1500px;margin-inline:auto;min-width:0}
+.profile-review-page .review-panel{background:var(--white,#fff);border:1px solid #dce5f1;border-radius:18px;padding:clamp(18px,2.5vw,30px);box-shadow:0 8px 28px rgba(27,55,94,.07);min-width:0}
+.profile-review-page .review-history{margin-top:24px}
+.profile-review-page .review-panel h2{margin:0 0 8px;color:#18365c;font-size:clamp(19px,2vw,24px);line-height:1.3}
+.profile-review-page .review-panel>p.sales-profile-muted{margin:0 0 22px;line-height:1.6;max-width:850px}
+.profile-review-page .review-table-wrap{overflow-x:auto;border:1px solid #e0e8f2;border-radius:12px}
+.profile-review-page .review-table{width:100%;border-collapse:collapse;text-align:left}
+.profile-review-page .review-table>thead>tr>th{background:#f3f7fc;color:#52657e;font-size:12px;letter-spacing:.025em;padding:14px 16px;white-space:nowrap}
+.profile-review-page .review-table>tbody>tr>td{padding:16px;vertical-align:top;border-top:1px solid #e7edf5;line-height:1.55;overflow-wrap:anywhere}
+.profile-review-page .review-table>tbody>tr:hover{background:#f8fbff}
+.profile-review-page .sales-review-change{margin:0 0 8px;padding:9px 11px;align-items:flex-start}
+.profile-review-page .sales-review-change:last-child{margin-bottom:0}
+.profile-review-page .sales-review-details{margin-top:10px;min-width:220px;background:#f8faff}
+.profile-review-page .sales-review-details summary{padding:2px;cursor:pointer}
+.profile-review-page .sales-review-details[open] summary{margin-bottom:10px}
+.profile-review-page .sales-inline-actions{display:flex;flex-wrap:wrap;gap:8px}
+.profile-review-page .sales-inline-actions .sales-action{min-height:38px;padding:8px 15px;border-radius:8px;cursor:pointer;font-weight:700}
+.profile-review-page .review-status{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap;background:#fff3d6;color:#805300}
+.profile-review-page .review-status-approved{background:#dcf5e9;color:#12613c}
+.profile-review-page .review-status-rejected{background:#fee8e8;color:#a62d32}
+.profile-review-page .review-table small{margin-top:5px;color:#64748b}
+.profile-review-page :is(button,summary):focus-visible{outline:3px solid #4285e8;outline-offset:3px}
+body.profile-review-page[data-sales-theme=dark] .review-panel{background:#182b42;border-color:#405a76}
+body.profile-review-page[data-sales-theme=dark] .review-panel h2{color:#f1f5fd}
+body.profile-review-page[data-sales-theme=dark] .review-table-wrap{border-color:#405a76}
+body.profile-review-page[data-sales-theme=dark] .review-table>thead>tr>th{background:#263d58;color:#d4e1f1}
+body.profile-review-page[data-sales-theme=dark] .review-table>tbody>tr>td{border-color:#405a76;color:#f1f5fd}
+body.profile-review-page[data-sales-theme=dark] .review-table>tbody>tr:hover{background:#203750}
+body.profile-review-page[data-sales-theme=dark] .sales-review-details{background:#223d5a}
+body.profile-review-page[data-sales-theme=dark] .review-status{background:#594714;color:#ffdf8c}
+body.profile-review-page[data-sales-theme=dark] .review-status-approved{background:#174e3a;color:#a7f3d0}
+body.profile-review-page[data-sales-theme=dark] .review-status-rejected{background:#622e35;color:#fecaca}
+body.profile-review-page[data-sales-theme=dark] .review-table small{color:#c2d2e5}
+@media(max-width:760px){
+ .profile-review-page .review-panel{padding:18px}
+ .profile-review-page .review-table-wrap{border:0;overflow:visible}
+ .profile-review-page .review-table,.profile-review-page .review-table>tbody,.profile-review-page .review-table>tbody>tr,.profile-review-page .review-table>tbody>tr>td{display:block;width:100%;box-sizing:border-box}
+ .profile-review-page .review-table>thead{display:none}
+ .profile-review-page .review-table>tbody>tr{border:1px solid #dce5f1;border-radius:12px;margin-bottom:12px;overflow:hidden}
+ .profile-review-page .review-table>tbody>tr>td{padding:11px 14px;border-top:1px solid #edf1f7}
+ .profile-review-page .review-table>tbody>tr>td:first-child{border-top:0}
+ .profile-review-page .review-table>tbody>tr>td[data-label]::before{content:attr(data-label);display:block;margin-bottom:5px;color:#60738c;font-size:12px;font-weight:700}
+ .profile-review-page .sales-review-details{min-width:0}
+ body.profile-review-page[data-sales-theme=dark] .review-table>tbody>tr{border-color:#405a76}
+ body.profile-review-page[data-sales-theme=dark] .review-table>tbody>tr>td[data-label]::before{color:#c2d2e5}
+}

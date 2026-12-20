@@ -1,0 +1,89 @@
+/* V6.1: blue-white visual language inherited from SALES AI. */
+.v61-flash,.v61-error{padding:13px 16px;border-radius:10px;margin:15px 0;border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af}.v61-error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.v61-panel{background:var(--card-bg,#fff);border:1px solid #dbe4f1;border-radius:15px;padding:22px;margin:20px 0;box-shadow:0 3px 12px #163e7210}.v61-panel h3{margin:0 0 15px;color:inherit;font-size:17px}.v61-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;margin:16px 0}.v61-metric{background:var(--card-bg,#fff);border:1px solid #dbe4f1;border-radius:13px;padding:19px}.v61-metric span{display:block;color:var(--text-muted,#64748b);font-size:13px}.v61-metric strong{display:block;font-size:25px;margin-top:8px;color:var(--primary,#2563eb)}
+.v61-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}.v61-search input,.v61-search select,.v61-form input,.v61-form select,.v61-form textarea{border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;background:var(--card-bg,#fff);color:inherit;font:inherit;max-width:100%}.v61-search input{flex:1;min-width:180px}.v61-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end}.v61-form label{display:grid;gap:7px;font-size:13px;font-weight:600}.v61-form label.v61-full{grid-column:1/-1}.v61-form textarea{min-height:70px;resize:vertical}.v61-form-actions{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.v61-form .primary-button,.v61-search .primary-button{border:0;cursor:pointer}.v61-panel a.secondary-button{display:inline-flex;text-decoration:none}.v61-table-scroll{overflow-x:auto}.v61-table{width:100%;border-collapse:collapse;min-width:670px}.v61-table th,.v61-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e2e8f0;font-size:13px;vertical-align:middle}.v61-table th{font-size:12px;color:var(--text-muted,#64748b)}.v61-table tbody tr:hover{background:rgba(37,99,235,.04)}.v61-table .v61-actions{display:flex;flex-wrap:wrap;gap:8px}.v61-table .v61-actions a,.v61-table .v61-actions button{border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:transparent;color:inherit;cursor:pointer;text-decoration:none;font-size:12px}.v61-table .v61-actions button.danger{border-color:#fecaca;color:#b91c1c}.v61-pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#dcfce7;color:#166534;font-size:12px}.v61-pill.off{background:#f1f5f9;color:#64748b}.v61-empty{padding:22px;color:#64748b;text-align:center}.v61-note{color:var(--text-muted,#64748b);font-size:12px;line-height:1.7;margin:10px 0}.v61-form .v61-inline{display:flex;align-items:center;gap:10px}.v61-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.v61-form .v61-inline input{width:100%}body[data-sales-theme=dark] .v61-panel,body[data-sales-theme=dark] .v61-metric{border-color:#334155}body[data-sales-theme=dark] .v61-table td,body[data-sales-theme=dark] .v61-table th{border-color:#334155}body[data-sales-theme=dark] .v61-form input,body[data-sales-theme=dark] .v61-form select,body[data-sales-theme=dark] .v61-form textarea,body[data-sales-theme=dark] .v61-search input,body[data-sales-theme=dark] .v61-search select{border-color:#475569;background:#1d293b;color:#f8fafc}
+
+
+/* V6.1.1: consistent, non-overlapping fields across products, suppliers, purchases, inventory. */
+.v61-panel,.v61-panel *{box-sizing:border-box}
+.v61-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:stretch;gap:16px}
+.v61-form>label,.v61-form>div{min-width:0}
+.v61-form label{display:block;min-width:0;line-height:1.45}
+.v61-form label>input,.v61-form label>select,.v61-form label>textarea{display:block;margin-top:7px;width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box}
+.v61-form label>textarea{min-height:85px}
+.v61-form label small{font-weight:400;line-height:1.5}
+.v61-required{color:#dc2626;font-weight:800;margin-left:3px}
+.v61-purchase-line{grid-template-columns:minmax(220px,2fr) minmax(120px,1fr) minmax(160px,1fr) auto;align-items:end;border:1px solid #dbe4f1;padding:14px;border-radius:12px;margin:10px 0;background:#f8fbff}
+.v61-purchase-line>.v61-line-remove{display:flex;align-items:end;min-width:0}
+.v61-purchase-line .v61-remove-line{min-height:44px;white-space:nowrap}
+.v61-pill.pending{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-weight:700}
+.v61-pill.cancelled{background:#fee2e2;color:#991b1b}
+.v61-table th{background:#f1f5fb}
+.v61-pending-table{max-height:530px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px}
+.v61-pending-table .v61-table thead th{position:sticky;top:0;z-index:1;background:#fff7df}
+.v611-product-thumb{width:46px;height:46px;object-fit:cover;border-radius:9px;border:1px solid #dbe4f1;vertical-align:middle}
+.v611-product-thumb-empty{display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;background:#f1f5f9;text-align:center;padding:4px;line-height:1.15;width:46px;height:46px}
+.v611-image-preview .v611-product-thumb-empty{width:100px;height:100px;font-size:12px;border-radius:12px}
+.v611-product-name{display:flex;align-items:center;gap:10px;min-width:180px}
+.v611-barcode-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.v611-barcode-actions button{padding:8px 12px;border-radius:9px;border:1px solid #93b4e8;background:#eff6ff;color:#1d4ed8;cursor:pointer;font-weight:600}
+.v611-scanner{grid-column:1/-1;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px}
+.v611-scanner video{display:block;max-width:100%;width:min(100%,480px);max-height:270px;object-fit:cover;background:#0f172a;border-radius:10px;margin:8px 0}
+.v611-image-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.v611-image-preview img{width:100px;height:100px;object-fit:cover;border-radius:12px;border:1px solid #dbe4f1}
+.v611-image-preview small{color:#64748b;font-weight:400}
+.v61-flash.v611-hiding{opacity:0;transform:translateY(-5px);transition:opacity .25s ease,transform .25s ease}
+body[data-sales-theme=dark] .v61-purchase-line{background:#1d293b;border-color:#526781}
+body[data-sales-theme=dark] .v61-table th{background:#26374c;color:#e7eef8}
+body[data-sales-theme=dark] .v61-pending-table .v61-table thead th{background:#5c451f;color:#fff3ce}
+body[data-sales-theme=dark] .v611-scanner{background:#1e3147;border-color:#526781}
+@media(max-width:900px){.v61-purchase-line{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.v61-form,.v61-purchase-line{grid-template-columns:minmax(0,1fr)}.v61-panel{padding:16px}.v61-purchase-line>.v61-line-remove{justify-content:flex-end}}
+
+.v61-form label.v61-inline{display:flex;flex-direction:row;align-items:center;gap:9px}.v61-form label.v61-inline input[type=checkbox]{flex:0 0 auto;width:18px;min-width:18px;height:18px;margin:0}
+
+.v611-image-preview img[hidden]{display:none}
+
+/* Product selector takes a full row; the remaining purchase inputs wrap safely in narrow panels. */
+.v61-purchase-line{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.v61-purchase-line>label:first-child{grid-column:1/-1}
+
+/* Product management modal: scoped layout fixes for recipe fields and narrow screens. */
+#productModal .modal{width:min(100%,760px);max-height:calc(100vh - 32px);overflow-y:auto}
+#productModal .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#productModal .form-group{min-width:0}
+#productModal .form-group input,#productModal .form-group select,#productModal .form-group textarea{box-sizing:border-box;max-width:100%;min-width:0}
+#productModal #recipeDataGroup{grid-column:1/-1}
+#productModal .recipe-builder{display:grid;gap:12px;min-width:0}
+#productModal .recipe-builder-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#productModal .recipe-size{display:grid;gap:10px;min-width:0;margin:0;padding:12px;border:1px solid var(--border);border-radius:10px}
+#productModal .recipe-size legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+#productModal .recipe-size-code{width:min(180px,100%);min-height:38px}
+#productModal .recipe-lines{display:grid;gap:10px;min-width:0}
+#productModal .recipe-line{display:grid;grid-template-columns:minmax(150px,2fr) minmax(100px,1fr) minmax(100px,1fr) auto auto;align-items:end;gap:8px;min-width:0}
+#productModal .recipe-line label{display:flex;align-items:center;gap:6px;min-height:42px;white-space:nowrap}
+#productModal .recipe-line button{min-height:42px;white-space:nowrap}
+#productModal textarea{resize:vertical}
+@media(max-width:600px){#productModal .modal{max-height:calc(100vh - 16px)}#productModal .form-grid{grid-template-columns:minmax(0,1fr)}#productModal .recipe-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#productModal .recipe-line-product{grid-column:1/-1}#productModal .recipe-line label{grid-column:1/-1}#productModal .recipe-line button{grid-column:1/-1;width:100%}}
+
+/* Recipe builder: Vietnamese labels, guided sections, and safe narrow layouts. */
+#productModal .recipe-data-storage{position:absolute;left:-10000px;width:1px;height:1px;opacity:0;pointer-events:none}
+#productModal .recipe-builder{gap:16px}
+#productModal .recipe-intro{padding:14px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px}
+#productModal .recipe-intro h4,#productModal .recipe-section h4{margin:0 0 6px;font-size:16px;color:var(--navy,#142d55)}
+#productModal .recipe-intro p{margin:0;color:var(--text-muted,#64748b);line-height:1.5}
+#productModal .recipe-section{display:grid;gap:12px;padding:16px;border:1px solid var(--border,#e2e8f0);border-radius:12px;background:#fff}
+#productModal .recipe-section>h4{border-bottom:1px solid var(--border,#e2e8f0);padding-bottom:8px}
+#productModal .recipe-size,#productModal .recipe-option{background:#f8fbff;border-color:#cbd5e1}
+#productModal .recipe-subsection{display:grid;gap:10px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px}
+#productModal .recipe-subsection h5{margin:0;font-size:14px}
+#productModal .recipe-line,#productModal .recipe-choice{display:grid;grid-template-columns:minmax(150px,2fr) minmax(90px,1fr) minmax(90px,1fr) auto auto;align-items:end;gap:8px;min-width:0;padding:10px;border:1px solid #e2e8f0;border-radius:9px;background:#fff}
+#productModal .recipe-choice{grid-template-columns:minmax(100px,1fr) minmax(140px,2fr) minmax(90px,1fr) auto auto}
+#productModal .recipe-line input,#productModal .recipe-line select,#productModal .recipe-choice input{min-width:0}
+#productModal .recipe-line label,#productModal .recipe-choice label{display:flex;align-items:center;gap:6px;min-height:42px;white-space:nowrap}
+#productModal .recipe-lines,#productModal .recipe-catalog-lines,#productModal .recipe-choices{display:grid;gap:8px}
+#productModal .help-tip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-size:12px;cursor:help}
+#productModal .recipe-option legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#productModal .recipe-option-stock{display:flex;align-items:center;gap:8px;font-size:13px}
+#productModal .recipe-option-stock input{width:18px;height:18px}
+@media(max-width:600px){#productModal .recipe-line,#productModal .recipe-choice{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:9px}#productModal .recipe-line-product,#productModal .recipe-choice-label{grid-column:1/-1}#productModal .recipe-line label,#productModal .recipe-choice label{grid-column:1/-1}#productModal .recipe-line button,#productModal .recipe-choice button{grid-column:1/-1;width:100%}#productModal .recipe-section{padding:12px}#productModal .recipe-size legend{align-items:flex-start}}

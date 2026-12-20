@@ -1,0 +1,11 @@
+.barcode-search-scanner-modal[hidden] { display: none !important; }
+.barcode-search-scanner-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .55); }
+.barcode-search-scanner-dialog { width: min(100%, 560px); background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 20px 60px rgba(15, 23, 42, .25); }
+.barcode-search-scanner-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.barcode-search-scanner-head h3 { margin: 0; }
+.barcode-search-scanner-stage { position: relative; overflow: hidden; background: #0f172a; border-radius: 10px; }
+.barcode-search-scanner-stage video { display: block; width: 100%; max-height: 60vh; background: #0f172a; }
+.barcode-search-scanner-frame { position: absolute; left: 8%; right: 8%; top: 32%; bottom: 32%; border: 2px solid #22c55e; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .35); pointer-events: none; }
+.barcode-search-scanner-status { min-height: 20px; margin: 10px 0; color: #475569; }
+.barcode-search-scanner-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .barcode-search-scanner-dialog { padding: 12px; } }

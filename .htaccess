@@ -1,0 +1,10 @@
+ErrorDocument 404 /sales_ai/404.php
+Options -Indexes
+
+<FilesMatch "^(migration_.*\.sql|sales_ai_db\.sql|create_super_admin\.php)$">
+ Require all denied
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule ^(?:database|tools)/ - [F,L]
+RewriteRule ^includes(?:/|$) - [F,L,NC]

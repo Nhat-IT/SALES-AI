@@ -1,0 +1,43 @@
+{
+    "db": "sales_ai_db_moc2_final",
+    "version": "10.11.16-MariaDB",
+    "product_1": {
+        "product_id": 1,
+        "item_type": "goods",
+        "recipe_enabled": 0,
+        "recipe_null": 1,
+        "stock_quantity": 253
+    },
+    "insert_defaults": {
+        "item_type": "goods",
+        "recipe_enabled": 0,
+        "recipe_data": null,
+        "stock_quantity": 50
+    },
+    "insert_rolled_back": 0,
+    "sale_stock_rowcount": 1,
+    "sale": {
+        "before": 253,
+        "after": 251,
+        "delta": 2,
+        "variant_null": true,
+        "recipe_snap_null": true
+    },
+    "sale_txn_rollback_stock": 253,
+    "purchase_new_cols_null": true,
+    "purchase_stock": {
+        "before": 253,
+        "after": 256
+    },
+    "store_isolation_product_1_in_store_4": 0,
+    "ai": {
+        "history_days": 180,
+        "sum_qty": 16,
+        "model": "MovingAverage7",
+        "mae": 0,
+        "horizon": 7
+    },
+    "forecast_demo_count": 4200,
+    "forecast_total": 15760,
+    "low_stock_store3": 0
+}

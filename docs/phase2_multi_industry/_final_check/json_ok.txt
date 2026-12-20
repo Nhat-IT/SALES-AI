@@ -1,0 +1,4 @@
+DATABASE()
+sales_ai_db_moc2_final
+product_id	LEFT(recipe_data,40)
+1	{"items":[]}

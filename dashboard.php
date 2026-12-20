@@ -1,0 +1,42 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/includes/permissions.php';
+require_once __DIR__.'/includes/product_images.php';
+require_login();
+$storeId=sales_store_id();if(!$storeId){http_response_code(403);exit('Không tìm thấy cửa hàng.');}
+$pdo=sales_db();$tz=new DateTimeZone('Asia/Ho_Chi_Minh');$today=new DateTimeImmutable('now',$tz);
+$weekdayNames=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+$weekEn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+$weekday=(int)$today->format('w');$todayText=sales_locale()==='en'?$weekEn[$weekday].', '.$today->format('d/m/Y'):$weekdayNames[$weekday].', ngày '.$today->format('d/m/Y');
+$todayStart=$today->format('Y-m-d').' 00:00:00';$tomorrow=$today->modify('+1 day')->format('Y-m-d').' 00:00:00';
+// Số liệu nghiệp vụ lấy từ MySQL, không dùng số mẫu ở giao diện.
+$q=$pdo->prepare("SELECT COALESCE(SUM(final_amount),0) revenue,COUNT(*) orders FROM sales_orders WHERE store_id=? AND order_status='completed' AND payment_status='paid' AND order_date>=? AND order_date<?");
+$q->execute([$storeId,$todayStart,$tomorrow]);$sales=$q->fetch();
+$q=$pdo->prepare("SELECT COALESCE(SUM(d.quantity),0) qty FROM sales_order_details d JOIN sales_orders o ON o.order_id=d.order_id AND o.store_id=d.store_id WHERE o.store_id=? AND o.order_status='completed' AND o.payment_status='paid' AND o.order_date>=? AND o.order_date<?");
+$q->execute([$storeId,$todayStart,$tomorrow]);$sold=(int)$q->fetchColumn();
+$q=$pdo->prepare('SELECT COALESCE(SUM(stock_quantity),0) stock,COALESCE(SUM(stock_quantity<=min_stock),0) low_stock FROM products WHERE store_id=? AND status=1');
+$q->execute([$storeId]);$inventory=$q->fetch();
+$q=$pdo->prepare("SELECT DATE(order_date) d,COALESCE(SUM(final_amount),0) amount FROM sales_orders WHERE store_id=? AND order_status='completed' AND payment_status='paid' AND order_date>=? AND order_date<? GROUP BY DATE(order_date)");
+$start=$today->setTime(0,0)->modify('-6 days');$q->execute([$storeId,$start->format('Y-m-d H:i:s'),$tomorrow]);$daily=[];foreach($q as $row)$daily[$row['d']]=(float)$row['amount'];
+$chart=[];for($i=6;$i>=0;$i--){$date=$today->modify('-'.$i.' days')->format('Y-m-d');$chart[]=['date'=>$date,'label'=>date('d/m',strtotime($date)),'amount'=>$daily[$date]??0];}
+$max=max(1,...array_column($chart,'amount'));
+$q=$pdo->prepare("SELECT p.product_name,p.image_path,COALESCE(SUM(d.quantity),0) units FROM sales_order_details d JOIN sales_orders o ON o.order_id=d.order_id AND o.store_id=d.store_id JOIN products p ON p.product_id=d.product_id AND p.store_id=d.store_id WHERE o.store_id=? AND o.order_status='completed' AND o.payment_status='paid' GROUP BY p.product_id,p.product_name,p.image_path ORDER BY units DESC LIMIT 5");
+$q->execute([$storeId]);$topProducts=$q->fetchAll();$topMax=max(1,(int)($topProducts[0]['units']??0));
+$needsCategorySetup=false;
+if(sales_role()==='store_admin'){$categoryCount=$pdo->prepare('SELECT COUNT(*) FROM categories WHERE store_id=? AND status=1');$categoryCount->execute([$storeId]);$needsCategorySetup=((int)$categoryCount->fetchColumn())===0;}
+$money=static fn($n)=>sales_format_money($n, true);
+?><!doctype html><html lang="<?=sales_locale()?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=ui('Tổng quan','Dashboard')?> | SALES AI</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/session_extras.css?v=20261122v4"><link rel="stylesheet" href="assets/css/phase2_charts.css?v=4"></head>
+<body><div class="app-container"><?php include __DIR__.'/includes/sidebar.php';?><main class="main-content"><?php include __DIR__.'/includes/header.php';?><div class="page-content">
+<div class="content-heading"><div><h2><?=ui('Xin chào, ','Hello, ')?><?=sales_escape((string)($_SESSION['full_name']??$_SESSION['username']??''))?> 👋</h2><p><?=ui('Theo dõi hoạt động kinh doanh hôm nay.','Today’s business performance.')?></p></div><div class="date-filter"><span>▦</span><time id="salesDashboardLiveClock" datetime="<?=$today->format('c')?>"><?=sales_escape($todayText)?> · <?=$today->format('H:i:s')?></time></div></div>
+<?php if($needsCategorySetup):?><section class="panel dashboard-onboarding-panel"><div><strong>Thiết lập danh mục sản phẩm lần đầu</strong><p>Root Admin đã chọn lĩnh vực kinh doanh cố định. Bạn hãy thêm các danh mục chi tiết trước khi bán.</p></div><a class="primary-button" href="store_settings.php#realStoreCategories">Thiết lập danh mục →</a></section><?php endif;?>
+<section class="stats-grid">
+<div class="stat-card"><div class="stat-card-top"><span class="stat-title"><?=ui('Doanh thu hôm nay','Today revenue')?></span><div class="stat-icon blue">₫</div></div><h3><?=$money($sales['revenue'])?></h3><p class="stat-description"><?=ui('Đơn hoàn tất, đã thanh toán','Completed and paid orders')?></p></div>
+<div class="stat-card"><div class="stat-card-top"><span class="stat-title"><?=ui('Đơn hàng hôm nay','Today orders')?></span><div class="stat-icon green">▤</div></div><h3><?=number_format((int)$sales['orders'],0,',','.')?></h3><p class="stat-description"><?=ui('Hoàn tất, đã thanh toán','Completed and paid')?></p></div>
+<div class="stat-card"><div class="stat-card-top"><span class="stat-title"><?=ui('Sản phẩm đã bán','Products sold')?></span><div class="stat-icon orange">▦</div></div><h3><?=number_format($sold,0,',','.')?></h3><p class="stat-description"><?=ui('Số lượng trong đơn hôm nay','Units in today’s paid orders')?></p></div>
+<div class="stat-card"><div class="stat-card-top"><span class="stat-title"><?=ui('Sản phẩm tồn kho','Stock on hand')?></span><div class="stat-icon red">▣</div></div><h3><?=number_format((int)$inventory['stock'],0,',','.')?></h3><p class="stat-description"><?=number_format((int)$inventory['low_stock'])?> <?=ui('mặt hàng sắp hết','low-stock products')?></p></div>
+</section>
+<section class="dashboard-grid"><div class="panel"><div class="panel-header"><div><h3><?=ui('Doanh thu 7 ngày','7-day revenue')?></h3><p><?=ui('Đơn hoàn tất và đã thanh toán · VND','Completed paid orders · VND')?></p></div></div>
+<div class="sales-owner-chart" role="img" aria-label="<?=ui('Doanh thu thực tế theo ngày','Actual daily revenue')?>"><?php foreach($chart as $p):$height=max(4,(int)round($p['amount']/$max*164));$value=$money($p['amount']);$tip=$p['label'].': '.$value;?><div class="sales-owner-column" data-chart-tip="<?=sales_escape($tip)?>" aria-label="<?=sales_escape($tip)?>"><strong><?=sales_escape($p['amount']>=1000000?number_format($p['amount']/1000000,1,',','.').'tr':number_format($p['amount']/1000,0,',','.').'k')?></strong><div class="bar" style="--sales-bar-h:<?=$height?>px"></div><small><?=sales_escape($p['label'])?></small></div><?php endforeach;?></div><p class="sales-owner-chart-subtitle"><?=ui('Số trên cột là giá trị doanh thu; rê chuột để xem số tiền chính xác.','Values on bars are revenues; hover for the exact amount.')?></p></div>
+<div class="panel"><div class="panel-header"><div><h3><?=ui('Sản phẩm bán chạy','Best-selling products')?></h3><p><?=ui('Theo số lượng bán từ đơn hợp lệ','By quantities in valid sales')?></p></div></div><div class="product-ranking"><?php foreach($topProducts as $p):?><div class="ranking-item"><div class="ranking-info"><span class="v611-product-name"><?=v611_product_image_html($p['image_path']??'',(int)$storeId,'v611-product-thumb',(string)$p['product_name'])?><span><?=sales_escape($p['product_name'])?></span></span><strong><?=number_format((int)$p['units'],0,',','.')?></strong></div><div class="progress"><div style="width:<?=round((int)$p['units']/$topMax*100)?>%"></div></div></div><?php endforeach;if(!$topProducts):?><p><?=ui('Chưa có dữ liệu bán hàng.','No sales data yet.')?></p><?php endif;?></div></div></section>
+<section class="ai-panel"><div class="ai-panel-icon">✦</div><div class="ai-panel-content"><h3><?=ui('Dự báo nhu cầu sản phẩm bằng AI','AI demand forecasting')?></h3><p><?=ui('Xem nhu cầu dự kiến, cảnh báo thiếu hàng và số lượng nên bổ sung.','Review upcoming demand and suggested restocking.')?></p></div><a class="primary-button" href="forecasts.php"><?=ui('Phân tích nhu cầu','Forecast demand')?></a></section>
+</div><?php include __DIR__.'/includes/footer.php';?></main></div><script src="assets/js/main.js"></script><script src="assets/js/chart_tooltips.js"></script><script src="assets/js/dashboard_clock.js" defer></script></body></html>

@@ -1,0 +1,10 @@
+products	1051
+sales_orders	5131
+sales_order_details	15400
+purchase_orders	603
+purchase_order_details	2403
+inventory_transactions	15786
+forecasts	15760
+import	2147	165058
+export	12589	25082
+adjustment	1050	231000

@@ -1,0 +1,24 @@
+# Thư viện cài đặt cục bộ
+node_modules/
+
+# Dữ liệu người dùng và tệp tải lên
+uploads/*
+!uploads/.gitkeep
+
+# Bản sao lưu và tệp triển khai tạm
+backup/
+backups/
+
+# Thông tin môi trường và bí mật
+.env
+.env.*
+!.env.example
+
+# Tệp hệ thống và nhật ký
+*.log
+.DS_Store
+Thumbs.db
+
+# Cấu hình cục bộ của IDE/Claude
+.claude/
+.vscode/

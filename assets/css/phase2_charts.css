@@ -1,0 +1,39 @@
+.sales-chart-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.sales-chart-heading h2{margin:0}.sales-chart-period{display:flex;align-items:center;gap:8px}.sales-chart-period select{min-width:112px;padding:9px;border:1px solid #bbcee8;border-radius:10px;background:#fff;color:#172b4d}
+.sales-chart-scroll{overflow-x:auto;max-width:100%;padding:6px 0}.sales-chart-bars{min-width:max(100%,calc(var(--chart-columns)*45px));gap:9px}
+.sales-chart-bars .root-chart-bar{min-width:33px}.sales-chart-bars .root-chart-value{font-variant-numeric:tabular-nums;color:#174d97}
+.sales-chart-bars .root-chart-bar:hover .bar,.sales-owner-chart .sales-owner-column:hover .bar{filter:brightness(1.12);box-shadow:0 0 0 2px rgba(59,130,246,.2)}
+.sales-owner-chart{display:flex;gap:13px;align-items:end;min-height:220px;padding:12px 0;overflow-x:auto}
+.sales-owner-column{flex:1;min-width:48px;max-width:170px;display:flex;align-items:center;justify-content:end;flex-direction:column;gap:8px;cursor:help}
+.sales-owner-column .bar{width:min(52px,75%);height:var(--sales-bar-h);min-height:4px;border-radius:10px 10px 0 0;background:linear-gradient(#60a5fa,#2056c3)}
+.sales-owner-column strong{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#184b8c}
+.sales-owner-column small{white-space:nowrap;color:#536a85}
+.sales-owner-chart-subtitle{font-size:12px;color:#64748b;margin-top:10px}
+body[data-sales-theme=dark] :is(.sales-owner-column strong,.sales-chart-bars .root-chart-value,.sales-owner-column small){color:#ecf3ff}
+body[data-sales-theme=dark] .sales-chart-period select{background:#26374c;color:#fff;border-color:#6281a4}
+@media(max-width:750px){.sales-chart-bars{min-width:max(100%,calc(var(--chart-columns)*53px))}.sales-owner-chart{min-height:190px}}
+
+/* Biểu đồ tăng trưởng dạng đường; giữ nguyên biểu đồ cột phân bố trạng thái. */
+.sales-growth-line{display:block;width:100%;min-width:640px;height:auto;overflow:visible}
+.sales-growth-grid{stroke:#d9e4f2;stroke-width:1;stroke-dasharray:4 5}
+.sales-growth-path{stroke:#2563eb;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.sales-growth-dot{fill:#fff;stroke:#2563eb;stroke-width:3;cursor:help}
+.sales-growth-dot:hover,.sales-growth-line g:focus .sales-growth-dot{fill:#3b82f6;stroke-width:4;r:8;outline:none}
+.sales-growth-line g:focus{outline:none}
+.sales-growth-axis{font-size:12px;fill:#536789}
+.sales-growth-count{font-size:13px;font-weight:700;fill:#194488;paint-order:stroke;stroke:#fff;stroke-width:3px}
+body[data-sales-theme=dark] .sales-growth-grid{stroke:#4b627f}
+body[data-sales-theme=dark] .sales-growth-axis{fill:#e0eafb}
+body[data-sales-theme=dark] .sales-growth-count{fill:#eaf2ff;stroke:#1d293b}
+body[data-sales-theme=dark] .sales-growth-dot{fill:#1d293b;stroke:#91c4ff}
+
+.sales-chart-tip{
+  position:fixed;z-index:80;max-width:min(280px,calc(100vw - 16px));
+  padding:8px 11px;border-radius:8px;background:#0f172a;color:#f8fafc;
+  font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(15,23,42,.28);
+  pointer-events:none;white-space:pre-wrap
+}
+.sales-owner-column.is-chart-selected .bar,.root-chart-bar.is-chart-selected .bar{
+  box-shadow:0 0 0 2px #2563eb
+}
+.sales-growth-dot.is-chart-selected{fill:#2563eb;stroke-width:4}

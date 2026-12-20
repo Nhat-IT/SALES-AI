@@ -1,0 +1,2 @@
+current_db	mariadb_version
+sales_ai_db_moc2_final_rb	10.11.16-MariaDB

@@ -1,0 +1,1 @@
+ERROR 4025 (23000) at line 1: CONSTRAINT `sales_order_details.variant_data` failed for `sales_ai_db_moc2_final`.`sales_order_details`
