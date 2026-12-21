@@ -18,6 +18,7 @@ $dq=$pdo->prepare('SELECT product_id,quantity,purchase_unit,conversion_factor,ba
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?=ui('Quản lý nhập hàng','Purchases')?> | SALES AI</title>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/quagga2_experimental.css?v=20261221">
 <style>
 .purchase-stats {
     display:grid;
@@ -154,6 +155,10 @@ $dq=$pdo->prepare('SELECT product_id,quantity,purchase_unit,conversion_factor,ba
     padding:20px;
 }
 .purchase-overlay.show {display:flex}
+.purchase-overlay .barcode-scan-stage {position:relative;width:100%;aspect-ratio:16 / 9;max-height:55vh;overflow:hidden;background:#111;border-radius:10px}
+.purchase-overlay .barcode-scan-stage video,.purchase-overlay .barcode-scan-stage canvas {position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.purchase-overlay .barcode-scan-stage canvas {pointer-events:none}
+.purchase-overlay .quagga2-viewport {width:min(100%,680px);aspect-ratio:4 / 3;max-height:45vh;margin:14px auto}
 .purchase-modal {
     background:#fff;
     border-radius:16px;
@@ -397,7 +402,7 @@ body[data-sales-theme=dark] .purchase-empty{color:#dbe5f2;}
                 </button>
             </div>
 
-            <div class="purchase-field full" style="margin-bottom:12px"><label for="purchaseBarcodeInput">Quét mã vạch để thêm sản phẩm</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="purchaseBarcodeInput" type="text" placeholder="Quét bằng máy USB/Bluetooth rồi nhấn Enter" autocomplete="off" style="flex:1"><button class="purchase-btn" type="button" id="purchaseBarcodeCamera">📷 Quét bằng camera</button></div><small id="purchaseBarcodeStatus" role="status">Quét mã để tự động chọn sản phẩm và thêm vào phiếu.</small></div><div id="purchaseItems"></div>
+            <div class="purchase-field full" style="margin-bottom:12px"><label for="purchaseBarcodeInput">Quét mã vạch để thêm sản phẩm</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="purchaseBarcodeInput" type="text" placeholder="Quét bằng máy USB/Bluetooth rồi nhấn Enter" autocomplete="off" style="flex:1"><button class="purchase-btn" type="button" id="openQuagga2Experimental">📷 QUÉT MÃ ĐỂ TÌM SẢN PHẨM</button></div><small id="purchaseBarcodeStatus" role="status">Quét mã để tự động chọn sản phẩm và thêm vào phiếu.</small></div><div id="purchaseItems"></div>
 
             <div class="purchase-total">
                 <span>Tổng tiền phiếu nhập</span>
@@ -413,6 +418,17 @@ body[data-sales-theme=dark] .purchase-empty{color:#dbe5f2;}
             </div>
         </form>
     </div>
+</div>
+
+<div class="purchase-overlay quagga2-experimental-modal" id="quagga2ExperimentalModal" role="dialog" aria-modal="true" aria-labelledby="quagga2ExperimentalTitle">
+  <div class="purchase-modal">
+    <div class="purchase-modal-head"><div><h3 id="quagga2ExperimentalTitle">QUÉT MÃ</h3><p>Quét mã để tìm và thêm sản phẩm vào phiếu nhập.</p></div><button class="purchase-close" type="button" id="quagga2CloseButton" aria-label="Đóng">×</button></div>
+    <div id="quagga2Viewport" class="quagga2-viewport"><div class="quagga2-frame" aria-hidden="true"></div></div>
+    <div class="quagga2-controls"><select id="quagga2CameraSelect" aria-label="Chọn camera" hidden></select><button type="button" class="purchase-btn" id="quagga2StartButton">Bắt đầu quét</button><button type="button" class="purchase-btn" id="quagga2StopButton" disabled>Dừng camera</button></div>
+    <p id="quagga2Status" class="quagga2-status" role="status" aria-live="polite">Chưa khởi động camera.</p>
+    <div class="quagga2-result"><div><small>Mã vạch nhận diện</small><strong id="quagga2ResultValue">Chưa có kết quả</strong><small>Loại mã: <span id="quagga2ResultFormat">—</span></small></div><button type="button" class="purchase-btn" id="quagga2CopyButton" disabled>Sao chép</button></div>
+    <p class="quagga2-help">Kết quả được xác minh theo sản phẩm của cửa hàng và thêm vào phiếu nhập.</p>
+  </div>
 </div>
 
 <!-- Popup chi tiết -->
@@ -435,8 +451,10 @@ body[data-sales-theme=dark] .purchase-empty{color:#dbe5f2;}
 </div>
 
 <script src="assets/js/main.js"></script>
-<script src="assets/vendor/zxing/zxing-library-0.21.3.min.js"></script>
-<script src="assets/js/barcode_scanner.js?v=20261217c"></script>
+<script src="assets/vendor/quagga2.min.js"></script>
+<script src="assets/js/quagga2_experimental_scanner.js?v=20261221a"></script>
+<script src="assets/js/barcode_scanner.js?v=20261221q"></script>
+<script src="assets/js/quagga2_experimental.js?v=20261221v"></script>
 <script>
 // Dữ liệu nghiệp vụ được lấy từ MySQL.
 const csrfToken = <?=json_encode($csrf)?>;
@@ -592,7 +610,7 @@ function openModal(id) {
 }
 
 function closeModal(id) {
-    if (id === "purchaseFormOverlay") { purchaseFormGeneration++; stopPurchaseBarcodeCamera(); }
+    if (id === "purchaseFormOverlay") purchaseFormGeneration++;
     get(id).classList.remove("show");
 }
 
@@ -827,19 +845,19 @@ get("purchaseFilter").addEventListener("change", renderTable);
 
 
 // Tra cứu mã vạch trong cửa hàng hiện tại.
-let purchaseLookupPending = false, purchaseFormGeneration = 0, purchaseCameraGeneration = 0, lastPurchaseScan = {code:'', at:0};
-async function addProductByBarcode(raw, camera, formGeneration, cameraGeneration) {
+let purchaseLookupPending = false, purchaseFormGeneration = 0, lastPurchaseScan = {code:'', at:0};
+async function addProductByBarcode(raw) {
   const code = String(raw || '').trim();
   if (!code || purchaseLookupPending) return;
   const now = Date.now();
   if (code === lastPurchaseScan.code && now - lastPurchaseScan.at < 1400) return;
   purchaseLookupPending = true;
-  const status = camera ? get('purchaseBarcodeCameraStatus') : get('purchaseBarcodeStatus');
+  const status = get('purchaseBarcodeStatus');
   status.textContent = 'Đang tra cứu mã ' + code + '…';
   try {
     const response = await fetch('api/barcode_lookup.php?' + new URLSearchParams({mode:'purchase', barcode:code}), {credentials:'same-origin', cache:'no-store'});
     const data = await response.json();
-    if (formGeneration !== purchaseFormGeneration || (camera && cameraGeneration !== purchaseCameraGeneration)) return;
+    if (formGeneration !== purchaseFormGeneration) return;
     if (!response.ok || !data.ok) throw new Error(data.message || 'Không thể tra cứu mã vạch.');
     const product = data.product;
     lastPurchaseScan = {code, at: Date.now()};
@@ -867,29 +885,22 @@ async function addProductByBarcode(raw, camera, formGeneration, cameraGeneration
     }
     get('purchaseBarcodeStatus').textContent = 'Đã quét: ' + product.name + ' · Đã thêm 1 sản phẩm vào phiếu.';
     get('purchaseBarcodeInput').value = ''; updateFormTotal();
-    get('purchaseBarcodeCameraStatus').textContent = get('purchaseBarcodeStatus').textContent;
   } catch (error) {
-    if (formGeneration === purchaseFormGeneration && (!camera || cameraGeneration === purchaseCameraGeneration)) status.textContent = error.message || 'Lỗi kết nối khi tra cứu mã vạch.';
+    status.textContent = error.message || 'Lỗi kết nối khi tra cứu mã vạch.';
   } finally { purchaseLookupPending = false; }
 }
 get('purchaseBarcodeInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); addProductByBarcode(e.currentTarget.value, false, purchaseFormGeneration, 0); }
+  if (e.key === 'Enter') { e.preventDefault(); addProductByBarcode(e.currentTarget.value); }
 });
-const purchaseBarcodeModal = document.createElement('div');
-purchaseBarcodeModal.className = 'purchase-overlay'; purchaseBarcodeModal.id = 'purchaseBarcodeModal';
-purchaseBarcodeModal.innerHTML = '<div class="purchase-modal"><div class="purchase-modal-head"><h3>Quét mã vạch</h3><button type="button" class="purchase-close" id="purchaseBarcodeClose">×</button></div><div class="barcode-scan-stage" style="position:relative;background:#111;border-radius:10px;overflow:hidden"><video playsinline muted style="width:100%;display:block;background:#111"></video><div aria-hidden="true" style="position:absolute;left:8%;right:8%;top:32%;bottom:32%;border:2px solid #22c55e;border-radius:8px;pointer-events:none"></div></div><select id="purchaseCameraSelect" aria-label="Chọn camera" hidden></select><button type="button" class="purchase-btn" id="purchaseCameraTorch" hidden aria-pressed="false">Đèn flash</button><p id="purchaseBarcodeCameraStatus" role="status" aria-live="polite">Đưa mã vạch Code 128 vào khung giữa. Có thể quét từ màn hình điện thoại.</p></div>';
-document.body.appendChild(purchaseBarcodeModal);
-const purchaseBarcodeScanner = BarcodeScanner.create({
-  video:purchaseBarcodeModal.querySelector('video'), cameraSelect:get('purchaseCameraSelect'),
-  formats:['code_128','ean_13','ean_8','upc_a','upc_e','qr_code'],
-  torchButton:get('purchaseCameraTorch'),
-  onStatus:text=>{get('purchaseBarcodeCameraStatus').textContent=text;},
-  onResult:code=>{addProductByBarcode(code, true, purchaseFormGeneration, purchaseCameraGeneration); return false;}
+// Quagga2 thử nghiệm dùng chung modal và controller với trang sản phẩm.
+window.salesQuagga2OnVerified = function(product, code) {
+  if (!product) return;
+  addProductByBarcode(product.barcode || code);
+};
+
+get('quagga2CloseButton').addEventListener('click', () => {
+  get('quagga2ExperimentalModal').classList.remove('show');
 });
-function stopPurchaseBarcodeCamera(){purchaseCameraGeneration++;purchaseBarcodeScanner.stop();purchaseBarcodeModal.classList.remove('show');}
-get('purchaseBarcodeCamera').addEventListener('click',()=>{purchaseCameraGeneration++;purchaseBarcodeModal.classList.add('show');purchaseBarcodeScanner.start();});
-get('purchaseBarcodeClose').addEventListener('click',stopPurchaseBarcodeCamera);
-window.addEventListener('pagehide',()=>{purchaseFormGeneration++;stopPurchaseBarcodeCamera();});
 
 renderAll();
 </script>

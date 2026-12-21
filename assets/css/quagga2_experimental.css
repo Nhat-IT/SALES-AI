@@ -1,0 +1,18 @@
+/* Giao diện riêng cho tính năng Quagga2 thử nghiệm. */
+.quagga2-experimental-button{border:1px solid #f59e0b;background:#fffbeb;color:#92400e;font-weight:700}
+.quagga2-experimental-modal .modal-content{width:min(100% - 32px,760px);max-height:calc(100vh - 32px);overflow:auto}
+.quagga2-viewport{position:relative;width:100%;aspect-ratio:16 / 9;max-height:55vh;background:#0f172a;border-radius:12px;overflow:hidden;margin:14px 0}
+.quagga2-viewport video,.quagga2-viewport canvas{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.quagga2-viewport canvas.drawingBuffer{pointer-events:none}
+.quagga2-frame{position:absolute;z-index:2;left:8%;right:8%;top:30%;bottom:30%;border:2px solid #22c55e;border-radius:8px;box-shadow:0 0 0 9999px rgba(15,23,42,.35);pointer-events:none}
+.quagga2-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.quagga2-controls select{min-width:180px;max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:var(--card-bg,#fff);color:inherit}
+.quagga2-status{margin:12px 0;padding:10px 12px;border-radius:8px;background:#eff6ff;color:#1e40af;line-height:1.5}
+.quagga2-status-error{background:#fef2f2;color:#b91c1c}
+.quagga2-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px;border:1px solid #dbe4f1;border-radius:10px;margin:12px 0}
+.quagga2-result strong{display:block;font-size:20px;overflow-wrap:anywhere}
+.quagga2-result small{display:block;color:#64748b;margin-top:5px}
+.quagga2-help{color:#64748b;font-size:12px;line-height:1.6;margin:8px 0}
+body[data-sales-theme=dark] .quagga2-controls select{background:#1d293b;border-color:#475569;color:#f8fafc}
+body[data-sales-theme=dark] .quagga2-result{border-color:#475569}
+@media(max-width:600px){.quagga2-experimental-modal .modal-content{width:calc(100% - 16px);max-height:calc(100vh - 16px)}.quagga2-result{grid-template-columns:1fr}.quagga2-viewport{min-height:210px}}

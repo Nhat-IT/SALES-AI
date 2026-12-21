@@ -768,12 +768,12 @@ body[data-sales-theme=dark] .inventory-close{background:#1d293b;}
 </div>
 
 <script src="assets/js/main.js"></script>
-<script src="assets/vendor/zxing/zxing-library-0.21.3.min.js"></script>
-<script src="assets/js/barcode_scanner.js?v=20261217c"></script>
-<script src="assets/js/barcode_search_scanner.js?v=20261218"></script>
+<script src="assets/vendor/quagga2.min.js"></script>
+<script src="assets/js/quagga2_experimental_scanner.js?v=20261221a"></script>
+<script src="assets/js/barcode_scanner.js?v=20261221q"></script>
 
 <script>
-attachBarcodeSearchScanner({inputId:'inventorySearch',openButtonId:'inventorySearchCamera'});
+BarcodeScanner.attachBarcodeSearchScanner({inputId:'inventorySearch',openButtonId:'inventorySearchCamera'});
 
 // =====================================================
 // DỮ LIỆU TỪ PHP

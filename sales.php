@@ -18,6 +18,7 @@ $cashierName=(string)($_SESSION['full_name']??$_SESSION['username']??'Thu ngân'
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?=ui('Bán hàng','Sales')?> | SALES AI</title>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/quagga2_experimental.css?v=20261221">
 
 <style>
 .sales-layout {
@@ -277,10 +278,9 @@ body[data-sales-theme="dark"] .ai-sale-price{color:#93c5fd}
     border-radius:16px;
     padding:25px;
 }
-.barcode-scan-stage{position:relative;width:100%;background:#0f172a;border-radius:12px;overflow:hidden;margin-bottom:8px}
-.barcode-scan-stage video{display:block;width:100%;max-height:55vh;background:#0f172a}
-.barcode-scan-frame{position:absolute;left:8%;right:8%;top:32%;bottom:32%;border:2px solid #22c55e;border-radius:8px;box-shadow:0 0 0 9999px rgba(15,23,42,.35);pointer-events:none}
 .sale-modal h3 {margin:0 0 18px}
+.quagga2-experimental-modal .sale-modal-header{position:relative;padding-right:42px}
+.quagga2-experimental-modal #quagga2CloseButton{position:absolute;top:-8px;right:-8px;width:34px;height:34px;padding:0;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
 .sale-customer-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:9px}
 .sale-customer-tools input{min-width:0;width:100%;padding:10px;border:1px solid #dbe3ef;border-radius:8px;font:inherit;font-size:13px}
 .sale-customer-tools .sale-btn{white-space:nowrap}
@@ -391,7 +391,7 @@ body[data-sales-theme=dark] .sale-receipt-total{color:#9ac8ff;}
                         <div class="sale-scan-tools" style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
                           <input id="saleSearch" class="sale-search" style="margin:0;flex:1" type="search" placeholder="Tìm tên hoặc quét mã vạch bằng máy quét..." autocomplete="off">
                           <button type="button" class="sale-btn" id="clearSaleSearch" aria-label="Xóa tìm kiếm">×</button>
-                          <button type="button" class="sale-btn" id="openBarcodeCamera">📷 Quét mã</button>
+                          <button type="button" class="sale-btn quagga2-experimental-button" id="openQuagga2Experimental">📷 QUÉT</button>
                         </div>
                         <p id="barcodeScanStatus" class="sale-result-meta" role="status" aria-live="polite" style="margin:0 0 10px"></p>
 
@@ -546,22 +546,13 @@ body[data-sales-theme=dark] .sale-receipt-total{color:#9ac8ff;}
           </div>
         </div>
 
-        <div class="sale-modal-overlay" id="barcodeCameraModal" role="dialog" aria-modal="true" aria-labelledby="barcodeCameraTitle">
-          <div class="sale-modal"><div class="sale-modal-header"><h3 id="barcodeCameraTitle">Quét mã vạch sản phẩm</h3><button type="button" class="sale-btn" id="closeBarcodeCamera">Đóng</button></div>
-            <div class="barcode-scan-stage">
-              <video id="barcodeCameraVideo" playsinline muted></video>
-              <div class="barcode-scan-frame" aria-hidden="true"></div>
-            </div>
-            <select id="saleCameraSelect" aria-label="Chọn camera" hidden></select>
-            <label for="saleCameraResolution" style="display:block;margin-top:8px;font-size:12px;color:#64748b">Độ phân giải (thử tăng nếu mã nhỏ hoặc nghiêng)</label>
-            <select id="saleCameraResolution" aria-label="Độ phân giải camera">
-              <option value="1280">1280×720</option>
-              <option value="1920">1920×1080</option>
-              <option value="640">640×480</option>
-            </select>
-            <button type="button" class="sale-btn" id="saleCameraTorch" hidden aria-pressed="false">Đèn flash</button>
-            <p id="barcodeCameraMessage" role="status" aria-live="polite">Đưa mã vạch Code 128 vào khung xanh (tem giấy hoặc ảnh trên điện thoại). Tăng độ sáng màn hình điện thoại, giữ mã nằm ngang. Cần HTTPS hoặc localhost.</p>
-            <div class="sale-modal-actions"><button type="button" class="sale-btn" id="stopBarcodeCamera">Dừng camera</button></div>
+        <div class="sale-modal-overlay quagga2-experimental-modal" id="quagga2ExperimentalModal" role="dialog" aria-modal="true" aria-labelledby="quagga2ExperimentalTitle">
+          <div class="sale-modal">
+            <div class="sale-modal-header"><div><h3 id="quagga2ExperimentalTitle">QUÉT để tìm và thêm sản phẩm vào giỏ</h3></div><button type="button" class="sale-btn" id="quagga2CloseButton" aria-label="Đóng">×</button></div>
+            <div id="quagga2Viewport" class="quagga2-viewport"><div class="quagga2-frame" aria-hidden="true"></div></div>
+            <div class="quagga2-controls"><select id="quagga2CameraSelect" aria-label="Chọn camera" hidden></select><button type="button" class="sale-btn" id="quagga2StartButton">Bắt đầu quét</button><button type="button" class="sale-btn" id="quagga2StopButton" disabled>Dừng camera</button></div>
+            <p id="quagga2Status" class="quagga2-status" role="status" aria-live="polite">Chưa khởi động camera.</p>
+            <div class="quagga2-result"><div><small>Mã vạch nhận diện</small><strong id="quagga2ResultValue">Chưa có kết quả</strong><small>Loại mã: <span id="quagga2ResultFormat">—</span></small></div><button type="button" class="sale-btn" id="quagga2CopyButton" disabled>Sao chép</button></div>
           </div>
         </div>
 
@@ -570,8 +561,10 @@ body[data-sales-theme=dark] .sale-receipt-total{color:#9ac8ff;}
 </div>
 
 <script src="assets/js/main.js"></script>
-<script src="assets/vendor/zxing/zxing-library-0.21.3.min.js"></script>
-<script src="assets/js/barcode_scanner.js?v=20261217c"></script>
+<script src="assets/vendor/quagga2.min.js"></script>
+<script src="assets/js/quagga2_experimental_scanner.js?v=20261221a"></script>
+<script src="assets/js/barcode_scanner.js?v=20261221q"></script>
+<script src="assets/js/quagga2_experimental.js?v=20261221v"></script>
 <script>
 // Sản phẩm, khách hàng và tồn kho từ MySQL. Giá tiền sẽ được backend xác minh lại.
 const saleProducts = <?= json_encode(
@@ -818,6 +811,20 @@ function addToCart(id) {
     else saleCart.push({id, quantity:1, variant, variantKey:key, lineId:newLineId(), editing:Boolean(product.recipe_enabled), draft:variant ? cloneVariant(variant) : null, savedVariant:variant ? null : undefined});
     renderSale();
 }
+
+// Nhận sản phẩm từ bộ quét Quagga2 thử nghiệm và thêm một lần vào giỏ.
+window.salesQuagga2OnVerified = function(product, code) {
+    if (!product || !product.id) return;
+    const existing = getProduct(product.id);
+    if (existing) Object.assign(existing, product);
+    else saleProducts.push(product);
+    const saleProduct = existing || product;
+    byId('saleSearch').value = String(code || saleProduct.barcode || '');
+    barcodeSearchResult = {code: String(code || saleProduct.barcode || ''), product: saleProduct};
+    renderProducts();
+    addToCart(saleProduct.id);
+    byId('barcodeScanStatus').textContent = 'Đã quét: ' + saleProduct.name + ' · Đã thêm 1 sản phẩm vào giỏ.';
+};
 
 function editCartItem(lineId){
     const item=saleCart.find(i=>i.lineId===lineId),product=item&&getProduct(item.id);
@@ -1108,62 +1115,47 @@ byId('quickCustomerCancel').addEventListener('click',closeQuickCustomerModal);
 byId('quickCustomerForm').addEventListener('submit',saveQuickCustomer);
 byId("saleSearch").addEventListener("input", () => { barcodeSearchResult = null; renderProducts(); });
 byId("clearSaleSearch").addEventListener("click", () => { byId("saleSearch").value = ""; barcodeSearchResult = null; byId("barcodeScanStatus").textContent = ""; renderProducts(); byId("saleSearch").focus(); });
-// Tra cứu cả máy quét USB và camera trực tiếp trong cửa hàng hiện tại.
-let saleLookupPending = false, saleCameraGeneration = 0, lastSaleScan = {code:'', at:0};
-async function lookupSaleBarcode(raw, camera, generation) {
+// Tra cứu mã bằng ô tìm kiếm hoặc máy quét USB dạng bàn phím.
+let lastSaleScan = {code:'', at:0}, saleLookupQueue = Promise.resolve();
+function lookupSaleBarcode(raw) {
   const code = String(raw || '').trim();
-  if (!code || saleLookupPending) return;
+  if (!code) return saleLookupQueue;
   const now = Date.now();
-  if (code === lastSaleScan.code && now - lastSaleScan.at < 1400) return;
-  saleLookupPending = true;
-  const status = camera ? byId('barcodeCameraMessage') : byId('barcodeScanStatus');
-  status.textContent = 'Đang tra cứu mã ' + code + '…';
-  try {
-    const response = await fetch('api/barcode_lookup.php?' + new URLSearchParams({mode:'sales', barcode:code}), {credentials:'same-origin', cache:'no-store'});
-    const data = await response.json();
-    if (camera && generation !== saleCameraGeneration) return;
-    if (!response.ok || !data.ok) throw new Error(data.message || 'Không thể tra cứu mã vạch.');
-    const product = data.product;
-    lastSaleScan = {code, at: Date.now()};
-    byId('saleSearch').value = code;
-    if (!product) { barcodeSearchResult = null; renderProducts(); status.textContent = 'Không tìm thấy sản phẩm có mã: ' + code; byId('barcodeScanStatus').textContent = 'Không tìm thấy sản phẩm có mã: ' + code; return; }
-    const existing = getProduct(product.id);
-    if (existing) Object.assign(existing, product); else saleProducts.push(product);
-    byId('saleSearch').value = code;
-    barcodeSearchResult = {code, product: existing || product};
-    renderProducts();
-    if (product.stock <= cartQuantity(product.id)) { status.textContent = 'Đã nhận mã ' + code + ' nhưng sản phẩm không đủ tồn kho.'; byId('barcodeScanStatus').textContent = status.textContent; return; }
-    addToCart(product.id);
-    const okText = 'Đã quét: ' + product.name + ' · Đã thêm vào giỏ. Có thể quét tiếp.';
-    byId('barcodeScanStatus').textContent = okText;
-    if (camera) status.textContent = okText;
-  } catch (error) {
-    if (!camera || generation === saleCameraGeneration) status.textContent = error.message || 'Lỗi kết nối khi tra cứu mã vạch.';
-  } finally { saleLookupPending = false; }
+  if (code === lastSaleScan.code && now - lastSaleScan.at < 1400) return saleLookupQueue;
+  saleLookupQueue = saleLookupQueue.then(async () => {
+    const status = byId('barcodeScanStatus');
+    status.textContent = 'Đang tra cứu mã ' + code + '…';
+    try {
+      const response = await fetch('api/barcode_lookup.php?' + new URLSearchParams({mode:'sales', barcode:code}), {credentials:'same-origin', cache:'no-store'});
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.message || 'Không thể tra cứu mã vạch.');
+      const product = data.product;
+      lastSaleScan = {code, at: Date.now()};
+      byId('saleSearch').value = code;
+      if (!product) { barcodeSearchResult = null; renderProducts(); status.textContent = 'Không tìm thấy sản phẩm có mã: ' + code; byId('barcodeScanStatus').textContent = status.textContent; return; }
+      const existing = getProduct(product.id);
+      if (existing) Object.assign(existing, product); else saleProducts.push(product);
+      barcodeSearchResult = {code, product: existing || product};
+      renderProducts();
+      if (product.stock <= cartQuantity(product.id)) { status.textContent = 'Đã nhận mã ' + code + ' nhưng sản phẩm không đủ tồn kho.'; byId('barcodeScanStatus').textContent = status.textContent; return; }
+      addToCart(product.id);
+      const okText = 'Đã quét: ' + product.name + ' · Đã thêm vào giỏ. Có thể quét tiếp.';
+      byId('barcodeScanStatus').textContent = okText;
+    } catch (error) {
+      status.textContent = error.message || 'Lỗi kết nối khi tra cứu mã vạch.';
+    }
+  }).catch(() => {});
+  return saleLookupQueue;
 }
 byId('saleSearch').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); lookupSaleBarcode(e.currentTarget.value, false, 0); }
+  if (e.key === 'Enter') { e.preventDefault(); lookupSaleBarcode(e.currentTarget.value); }
 });
 if (window.BarcodeScanner && BarcodeScanner.listenWedge) {
   BarcodeScanner.listenWedge({
-    allowTarget: el => !el || el.id === 'saleSearch' || el === document.body || el === document.documentElement || el.tagName === 'BODY' || el.closest('#barcodeCameraModal'),
-    onCode: code => lookupSaleBarcode(code, false, 0)
+    allowTarget: el => !el || el.id === 'saleSearch' || el === document.body || el === document.documentElement || el.tagName === 'BODY',
+    onCode: code => lookupSaleBarcode(code)
   });
 }
-const barcodeModal=byId('barcodeCameraModal'), barcodeVideo=byId('barcodeCameraVideo');
-const barcodeScanner=BarcodeScanner.create({
-  video:barcodeVideo, cameraSelect:byId('saleCameraSelect'), resolutionSelect:byId('saleCameraResolution'),
-  formats:['code_128','ean_13','ean_8','upc_a','upc_e','qr_code'],
-  torchButton:byId('saleCameraTorch'),
-  onStatus:text=>{byId('barcodeCameraMessage').textContent=text;},
-  onResult:code=>{ lookupSaleBarcode(code, true, saleCameraGeneration); return false; }
-});
-function stopBarcodeCamera(){saleCameraGeneration++;barcodeScanner.stop();barcodeModal.classList.remove('show');}
-function startBarcodeCamera(){saleCameraGeneration++;barcodeModal.classList.add('show');byId('barcodeCameraMessage').textContent='Đang mở camera… Cho phép quyền camera nếu trình duyệt hỏi.';barcodeScanner.start();}
-byId('openBarcodeCamera').addEventListener('click',startBarcodeCamera);
-byId('closeBarcodeCamera').addEventListener('click',stopBarcodeCamera);
-byId('stopBarcodeCamera').addEventListener('click',stopBarcodeCamera);
-window.addEventListener('pagehide',stopBarcodeCamera);
 byId("saleDiscount").addEventListener("input", () => {
     const n=Number(byId("saleDiscount").value);
     if(!Number.isFinite(n)) {byId("saleDiscount").value="0";}

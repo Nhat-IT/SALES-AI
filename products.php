@@ -29,13 +29,15 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
    try{$pdo->beginTransaction();sales_assign_product_barcode($pdo,$storeId,$id);$pdo->commit();$flash='Đã tạo mã vạch sản phẩm.';}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();error_log('Product barcode assignment failed: '.$e->getMessage());$flash='Không thể tạo mã vạch sản phẩm.';}
  }elseif($action==='save'){
    $name=trim((string)($_POST['product_name']??''));$category=(int)($_POST['category_id']??0);$supplier=($_POST['supplier_id']??'')!==''?(int)$_POST['supplier_id']:null;
+   $barcode=trim((string)($_POST['barcode']??''));
+   if($barcode!==''&&!preg_match('/^[\x21-\x7e]{3,80}$/',$barcode))$flash='Mã vạch không hợp lệ.';
    $itemType=(string)($_POST['item_type']??'');$recipeEnabled=(int)($_POST['recipe_enabled']??0);$recipeJson=trim((string)($_POST['recipe_data']??''));
    try{$price=max(0,(float)(sales_parse_money($_POST['selling_price']??0)??0));}catch(DomainException $e){$flash='Giá tiền không hợp lệ.';$price=-1;}
    $cost=0;
    $rawStock=trim((string)($_POST['stock_quantity']??''));$stockValid=preg_match('/^(0|[1-9][0-9]*)$/',$rawStock)===1&&strlen($rawStock)<=10&&(int)$rawStock<=2147483647;
    $stock=$stockValid?(int)$rawStock:0;$min=max(0,(int)($_POST['min_stock']??0));$unit=trim((string)($_POST['unit']??''));$status=(int)($_POST['status']??1);
    $cq=$pdo->prepare('SELECT category_id FROM categories WHERE store_id=? AND category_id=?');$cq->execute([$storeId,$category]);
-   $old=null;if($id>0){$oq=$pdo->prepare('SELECT item_type,recipe_enabled,recipe_data,image_path,selling_price,cost_price,stock_quantity FROM products WHERE store_id=? AND product_id=?');$oq->execute([$storeId,$id]);$old=$oq->fetch()?:null;}
+   $old=null;if($id>0){$oq=$pdo->prepare('SELECT barcode,item_type,recipe_enabled,recipe_data,image_path,selling_price,cost_price,stock_quantity FROM products WHERE store_id=? AND product_id=?');$oq->execute([$storeId,$id]);$old=$oq->fetch()?:null;if($old)$barcode=(string)($old['barcode']??'');}
    $canSell=$itemType==='prepared'||$itemType==='goods'||(int)($_POST['direct_sale']??0)===1;
    if(in_array($itemType,$directSaleTypes,true)&&!$canSell)$price=0;
    // Legacy goods remain editable without exposing goods as a new product choice.
@@ -51,6 +53,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     }elseif($itemType==='prepared'&&$recipeEnabled===1&&$recipeData===null){throw new DomainException('Sản phẩm prepared bật công thức phải có JSON hợp lệ.');}
    }catch(Throwable $e){$flash='Công thức không hợp lệ: '.$e->getMessage();$cost=-1;}
    if($cost<0){/* flash already set */}
+   elseif($flash!==''&&$barcode!==''){/* Mã vạch đã được báo lỗi ở trên. */}
+   elseif($barcode!==''){
+    $bq=$pdo->prepare('SELECT product_id FROM products WHERE store_id=? AND barcode=? AND product_id<>? LIMIT 1');$bq->execute([$storeId,$barcode,$id]);
+    if($bq->fetchColumn())$flash='Mã vạch đã tồn tại trong cửa hàng.';
+   }
    elseif(!$stockValid){$flash='Số lượng tồn kho phải là số nguyên từ 0 đến 2.147.483.647.';}
    elseif($name===''||!$cq->fetchColumn()){$flash='Tên sản phẩm hoặc danh mục không hợp lệ.';}
    elseif(!in_array($status,[0,1],true)){$flash='Trạng thái không hợp lệ.';}
@@ -62,13 +69,13 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if($supplier!==null){$sq=$pdo->prepare('SELECT supplier_id FROM suppliers WHERE store_id=? AND supplier_id=?');$sq->execute([$storeId,$supplier]);if(!$sq->fetchColumn())$supplier=null;}
     if($id>0){
      $oldPath=(string)($old['image_path']??'');$imagePath=$uploadedImage!==null?$uploadedImage:($oldPath!==''?$oldPath:null);
-     $cost=$old?(float)$old['cost_price']:0;
-     $q=$pdo->prepare('UPDATE products SET category_id=?,supplier_id=?,product_name=?,cost_price=?,selling_price=?,stock_quantity=?,min_stock=?,unit=?,item_type=?,recipe_enabled=?,recipe_data=?,status=?,image_path=? WHERE store_id=? AND product_id=?');$q->execute([$category,$supplier,$name,$cost,$price,$stock,$min,$unit?:null,$itemType,$recipeEnabled,$recipeData,$status,$imagePath,$storeId,$id]);
+     $cost=$old?(float)$old['cost_price']:0;$saveBarcode=$barcode!==''?$barcode:(string)($old['barcode']??'');
+     $q=$pdo->prepare('UPDATE products SET category_id=?,supplier_id=?,product_name=?,barcode=?,cost_price=?,selling_price=?,stock_quantity=?,min_stock=?,unit=?,item_type=?,recipe_enabled=?,recipe_data=?,status=?,image_path=? WHERE store_id=? AND product_id=?');$q->execute([$category,$supplier,$name,$saveBarcode!==''?$saveBarcode:null,$cost,$price,$stock,$min,$unit?:null,$itemType,$recipeEnabled,$recipeData,$status,$imagePath,$storeId,$id]);
      if($q->rowCount()&&$old&&(int)$old['stock_quantity']!==$stock){sales_audit('product.stock_adjusted',$storeId,'products',$id,['stock_before'=>(int)$old['stock_quantity'],'stock_after'=>$stock],true);}
      if($uploadedImage!==null&&$oldPath!==''&&$oldPath!==$uploadedImage){$useQ=$pdo->prepare('SELECT COUNT(*) FROM products WHERE store_id=? AND image_path=?');$useQ->execute([$storeId,$oldPath]);if((int)$useQ->fetchColumn()===0)v611_delete_product_image($oldPath,$storeId);}
      $flash=$q->rowCount()?'Đã cập nhật sản phẩm.':'Không thể cập nhật sản phẩm.';
     }else{
-     try{$pdo->beginTransaction();$q=$pdo->prepare('INSERT INTO products(category_id,supplier_id,product_name,barcode,cost_price,selling_price,stock_quantity,min_stock,unit,item_type,recipe_enabled,recipe_data,status,store_id,image_path) VALUES(?,?,?,NULL,?,?,?,?,?,?,?,?,?,?,?)');$q->execute([$category,$supplier,$name,$cost,$price,$stock,$min,$unit?:null,$itemType,$recipeEnabled,$recipeData,$status,$storeId,$uploadedImage]);sales_assign_product_barcode($pdo,$storeId,(int)$pdo->lastInsertId());$pdo->commit();$flash='Đã thêm sản phẩm.';}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if($uploadedImage)v611_delete_product_image($uploadedImage,$storeId);error_log('Product creation failed: '.$e->getMessage());$flash='Không thể thêm sản phẩm.';}
+     try{$pdo->beginTransaction();$q=$pdo->prepare('INSERT INTO products(category_id,supplier_id,product_name,barcode,cost_price,selling_price,stock_quantity,min_stock,unit,item_type,recipe_enabled,recipe_data,status,store_id,image_path) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');$q->execute([$category,$supplier,$name,$barcode!==''?$barcode:null,$cost,$price,$stock,$min,$unit?:null,$itemType,$recipeEnabled,$recipeData,$status,$storeId,$uploadedImage]);if($barcode==='')sales_assign_product_barcode($pdo,$storeId,(int)$pdo->lastInsertId());$pdo->commit();$flash='Đã thêm sản phẩm.';}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if($uploadedImage)v611_delete_product_image($uploadedImage,$storeId);error_log('Product creation failed: '.$e->getMessage());$flash='Không thể thêm sản phẩm.';}
     }
     }
    }
@@ -123,9 +130,16 @@ function productRecipeReferences(PDO $pdo, int $storeId, int $productId): int
     <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/session_extras.css?v=20261122v4">
 <link rel="stylesheet" href="assets/css/v61.css?v=611">
+	<link rel="stylesheet" href="assets/css/quagga2_experimental.css?v=20261221">
     <style>
         .recipe-toggle-control { flex-direction:row; align-items:center; gap:8px; }
         .recipe-toggle-control input { width:auto; }
+        #directSaleGroup > label { display:flex; align-items:center; gap:8px; }
+        #directSaleGroup > label input { width:auto; margin:0; }
+        .barcode-product-scan-stage { position:relative; width:100%; aspect-ratio:16 / 9; max-height:55vh; background:#0f172a; border-radius:12px; overflow:hidden; margin-bottom:10px; }
+        .barcode-product-scan-stage video, .barcode-product-scan-stage canvas { display:block; position:absolute; inset:0; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; background:#0f172a; }
+        .barcode-product-scan-stage canvas { pointer-events:none; }
+        .barcode-product-scan-frame { position:absolute; left:8%; right:8%; top:32%; bottom:32%; border:2px solid #22c55e; border-radius:8px; box-shadow:0 0 0 9999px rgba(15,23,42,.35); pointer-events:none; }
     </style>
 </head>
 
@@ -153,13 +167,22 @@ function productRecipeReferences(PDO $pdo, int $storeId, int $productId): int
                     </p>
                 </div>
 
-                <button
-                    class="primary-button"
-                    type="button"
-                    onclick="openProductModal()"
-                >
-                    + Thêm sản phẩm
-                </button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+                    <button
+                        class="secondary-button quagga2-experimental-button"
+                        type="button"
+                        id="openQuagga2Experimental"
+                    >
+                        📷 QUÉT THỬ NGHIỆM QUAGGA2
+                    </button>
+                    <button
+                        class="primary-button"
+                        type="button"
+                        onclick="openProductModal()"
+                    >
+                        + Thêm sản phẩm
+                    </button>
+                </div>
 
             </div>
 
@@ -433,7 +456,7 @@ function productRecipeReferences(PDO $pdo, int $storeId, int $productId): int
                     <select name="category_id" id="productCategory" required><option value="">Chọn danh mục</option><?php foreach($categoryOptions as $co):?><option value="<?=(int)$co['category_id']?>"><?=sales_escape($co['category_name'])?></option><?php endforeach;?></select>
                 </div>
 
-                <div class="form-group" id="productBarcodeInfo" hidden style="display:none"><label>Mã vạch</label><input type="text" id="productBarcode" readonly><small>Mã vạch được tạo tự động và không thể sửa.</small></div>
+                <div class="form-group" id="productBarcodeInfo" hidden style="display:none"><label for="productBarcode">Mã vạch</label><input type="text" name="barcode" id="productBarcode" maxlength="80" inputmode="text" readonly><small>Mã vạch được hệ thống tự tạo.</small></div>
                 <div class="form-group"><label>Nhà cung cấp</label><select name="supplier_id" id="productSupplier"><option value="">Không chọn</option><?php foreach($supplierOptions as $so):?><option value="<?=(int)$so['supplier_id']?>"><?=sales_escape($so['supplier_name'])?></option><?php endforeach;?></select></div>
                 <div class="form-group"><label>Đơn vị</label><input type="text" name="unit" maxlength="30"></div>
                 <div class="form-group"><label for="productItemType">Loại sản phẩm</label><select name="item_type" id="productItemType" required><option value="">Chọn loại sản phẩm</option><option value="ingredient">Nguyên liệu</option><option value="prepared">Món pha chế</option><option value="topping">Topping</option><option value="packaging">Bao bì</option></select><small id="productTypeHint"></small></div>
@@ -518,8 +541,11 @@ function productRecipeReferences(PDO $pdo, int $storeId, int $productId): int
 
 <script src="assets/js/main.js"></script>
 <script src="assets/js/product_media.js?v=611"></script>
+<script src="assets/vendor/quagga2.min.js"></script>
+<script src="assets/js/quagga2_experimental_scanner.js?v=20261221a"></script>
 <script src="assets/vendor/jsbarcode/JsBarcode.all.min.js"></script>
 <div class="modal-overlay" id="productInfoModal"><div class="modal-content"><div class="modal-header"><h3>Thông tin sản phẩm</h3><button type="button" class="modal-close" onclick="document.getElementById('productInfoModal').classList.remove('show')">×</button></div><div class="modal-body"><p id="productInfoName"></p><p id="productInfoBarcode"></p><svg id="productInfoBarcodeImage" aria-label="Mã vạch sản phẩm"></svg><form method="post" id="productGenerateBarcode" hidden><input type="hidden" name="csrf" value="<?=sales_escape($csrf)?>"><input type="hidden" name="action" value="generate_barcode"><input type="hidden" name="product_id"><button class="secondary-button" type="submit">Tạo mã vạch</button></form></div></div></div>
+<div class="modal-overlay quagga2-experimental-modal" id="quagga2ExperimentalModal" role="dialog" aria-modal="true" aria-labelledby="quagga2ExperimentalTitle"><div class="modal-content"><div class="modal-header"><div><h3 id="quagga2ExperimentalTitle">QUÉT THỬ NGHIỆM QUAGGA2</h3><p>Chức năng thử nghiệm độc lập, không lưu hoặc điền mã vào sản phẩm.</p></div><button type="button" class="modal-close" id="quagga2CloseButton" aria-label="Đóng">×</button></div><div id="quagga2Viewport" class="quagga2-viewport"><div class="quagga2-frame" aria-hidden="true"></div></div><div class="quagga2-controls"><select id="quagga2CameraSelect" aria-label="Chọn camera" hidden></select><button type="button" class="secondary-button" id="quagga2StartButton">Bắt đầu quét</button><button type="button" class="secondary-button" id="quagga2StopButton" disabled>Dừng camera</button></div><p id="quagga2Status" class="quagga2-status" role="status" aria-live="polite">Chưa khởi động camera.</p><div class="quagga2-result"><div><small>Mã vạch nhận diện</small><strong id="quagga2ResultValue">Chưa có kết quả</strong><small>Loại mã: <span id="quagga2ResultFormat">—</span></small></div><button type="button" class="secondary-button" id="quagga2CopyButton" disabled>Sao chép</button></div><p class="quagga2-help">Ưu tiên kiểm tra EAN-13, EAN-8, UPC, Code 128, Code 39, Code 93, Codabar và Interleaved 2 of 5. Kết quả chỉ tồn tại trong modal thử nghiệm.</p></div></div>
 <script>
 const recipeCatalog=<?=json_encode($recipeProducts,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?>;
 const businessType=<?=json_encode($businessType)?>;
@@ -546,7 +572,10 @@ async function saveProductStock(){
  if(!(await SalesUI.confirm('Xác nhận cập nhật tồn kho thành '+value+' sản phẩm?',{title:'Xác nhận tồn kho',confirmText:'Lưu tồn kho'})))return;
  form.querySelector('input[name="action"]').value='adjust_stock';form.submit();
 }
-const _openProductModal=window.openProductModal;window.openProductModal=function(){const f=document.getElementById('productForm');if(f){f.reset();f.product_id.value='';f.querySelector('input[name="action"]').value='save';document.getElementById('productItemType').querySelector('option[data-legacy-goods]')?.remove();toggleRecipeFields();const stock=document.getElementById('productStockQuantity');if(stock){stock.readOnly=false;stock.required=true;}const stockButton=document.getElementById('saveProductStock');if(stockButton)stockButton.hidden=true;const hint=document.getElementById('productStockHint');if(hint)hint.textContent='Tồn kho khi thêm mới.';document.getElementById('productBarcodeInfo').style.display='none';document.querySelector('#productModal .modal-header h3').textContent='Thêm sản phẩm';setProductImagePreview('');}if(_openProductModal)_openProductModal();};
+const _openProductModal=window.openProductModal;window.openProductModal=function(){const f=document.getElementById('productForm');if(f){f.reset();f.product_id.value='';f.querySelector('input[name="action"]').value='save';document.getElementById('productItemType').querySelector('option[data-legacy-goods]')?.remove();toggleRecipeFields();const stock=document.getElementById('productStockQuantity');if(stock){stock.readOnly=false;stock.required=true;}const stockButton=document.getElementById('saveProductStock');if(stockButton)stockButton.hidden=true;const hint=document.getElementById('productStockHint');if(hint)hint.textContent='Tồn kho khi thêm mới.';document.getElementById('productBarcodeInfo').hidden=true;document.getElementById('productBarcodeInfo').style.display='none';document.querySelector('#productModal .modal-header h3').textContent='Thêm sản phẩm';setProductImagePreview('');}if(_openProductModal)_openProductModal();};
+</script>
+<script src="assets/js/quagga2_experimental.js?v=20261221v"></script>
+<script>
 function showProductInfo(btn){const r=btn.closest('tr'),code=r.dataset.barcode,svg=document.getElementById('productInfoBarcodeImage'),form=document.getElementById('productGenerateBarcode');document.getElementById('productInfoName').textContent=r.dataset.name;document.getElementById('productInfoBarcode').textContent=code?'Mã vạch: '+code:'Chưa có mã vạch';svg.replaceChildren();form.hidden=!!code.trim();form.product_id.value=r.dataset.id;if(code.trim()&&typeof JsBarcode==='function'){try{JsBarcode(svg,code,{format:'CODE128',width:2,height:70,margin:12,displayValue:true,background:'#ffffff',lineColor:'#000000'});}catch(e){svg.replaceChildren();}}document.getElementById('productInfoModal').classList.add('show');}
 function editProductDb(btn){const r=btn.closest('tr'),f=document.getElementById('productForm');if(!r||!f)return;f.product_id.value=r.dataset.id;const typeSelect=document.getElementById('productItemType');typeSelect.querySelector('option[data-legacy-goods]')?.remove();if(r.dataset.itemType==='goods'){const legacy=document.createElement('option');legacy.value='goods';legacy.textContent='Hàng hóa (dữ liệu cũ)';legacy.dataset.legacyGoods='1';legacy.disabled=true;typeSelect.append(legacy);}document.getElementById('productBarcodeInfo').hidden=false;document.getElementById('productBarcodeInfo').style.display='flex';f.product_name.value=r.dataset.name;f.category_id.value=r.dataset.categoryId;document.getElementById('productBarcode').value=r.dataset.barcode;f.selling_price.value=window.SalesMoney?SalesMoney.format(r.dataset.price):r.dataset.price;f.stock_quantity.value=r.dataset.stock;f.stock_quantity.readOnly=false;f.stock_quantity.required=false;const stockButton=document.getElementById('saveProductStock');if(stockButton)stockButton.hidden=false;const stockHint=document.getElementById('productStockHint');if(stockHint)stockHint.textContent='Nhập số tồn mới rồi bấm Lưu tồn kho. Không tạo phiếu nhập hàng.';f.min_stock.value=r.dataset.min;f.unit.value=r.dataset.unit;f.status.value=r.dataset.statusValue;f.supplier_id.value=r.dataset.supplierId||'';f.item_type.value=r.dataset.itemType||'goods';f.recipe_enabled.checked=r.dataset.recipeEnabled==='1';f.recipe_data.value=r.dataset.recipeData||'';if(f.item_type.value==='prepared'){try{renderRecipeBuilder(JSON.parse(f.recipe_data.value||'{}'));}catch(e){renderRecipeBuilder(null);}}const directTypes=['ingredient','topping','packaging'];const directSale=document.getElementById('productDirectSale');if(directSale)directSale.checked=directTypes.includes(r.dataset.itemType)&&Number(r.dataset.price)>0;toggleRecipeFields();setProductImagePreview(r.dataset.image||'');document.querySelector('#productModal .modal-header h3').textContent='Cập nhật sản phẩm';document.getElementById('productModal').classList.add('show');}</script>
 
