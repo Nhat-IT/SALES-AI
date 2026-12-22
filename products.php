@@ -172,6 +172,7 @@ function productRecipeReferences(PDO $pdo, int $storeId, int $productId): int
                         class="secondary-button quagga2-experimental-button"
                         type="button"
                         id="openQuagga2Experimental"
+                        hidden
                     >
                         📷 QUÉT THỬ NGHIỆM QUAGGA2
                     </button>
