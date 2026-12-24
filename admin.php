@@ -71,6 +71,7 @@ body[data-sales-theme=dark] .notice{background:#203552;color:#ffd29a;border:1px 
 body[data-sales-theme=dark] .rule i{background:#1d293b;}
 body[data-sales-theme=dark] .logout{border:1px solid #526781;color:#9ac8ff;}
 body[data-sales-theme=dark] .logout:hover{background:#1d293b;}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cols>*,.panel{min-width:0;max-width:100%}.panel{overflow-x:auto}}
 </style></head><body data-sales-user="<?= (int)$_SESSION['user_id']?>"><div class="layout">
 <aside class="sidebar" id="sidebar"><div class="brand"><span class="brand-mark">🛒</span><span>SALES AI</span></div><div class="nav-title">QUẢN TRỊ HỆ THỐNG</div><nav>
 <?php foreach ($nav as [$label,$href,$icon]): ?><a class="nav-link <?= $href==='admin.php'?'active':'' ?>" href="<?= e($href) ?>"><span class="nav-icon"><?= e(['layout-dashboard'=>'▦','users'=>'♙','layers'=>'▤','package'=>'▣','contact'=>'♧','truck'=>'🚚','shopping-cart'=>'🛒','clipboard-list'=>'▧','warehouse'=>'▥','chart'=>'▥','brain'=>'✧','settings'=>'⚙'][$icon]??'•') ?></span><?= e($label) ?></a><?php endforeach; ?>

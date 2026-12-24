@@ -1642,8 +1642,8 @@ body.sidebar-collapsed .main-content {
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2563eb!important;outline-offset:3px}
 :where(button,a,input,select,textarea){touch-action:manipulation}
 @media(max-width:1024px){.page-content{min-width:0}.main-content{min-width:0}.table-responsive,.table-container,.table-wrapper{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
-@media(max-width:768px){html,body{max-width:100%;overflow-x:clip}.topbar{gap:10px;flex-wrap:wrap}.topbar-left,.topbar-right{min-width:0}.topbar-search{min-width:0}.topbar-search input{min-width:0;max-width:100%}.page-heading h1{overflow-wrap:anywhere}.sidebar-toggle{min-width:44px;min-height:44px}.topbar-icon-button,.topbar-user{min-height:44px}.modal-overlay{padding:12px}.modal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}.sales-confirm-card{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}}
-@media(max-width:480px){.topbar-right{width:100%;justify-content:space-between;gap:8px}.topbar-search{flex:1 1 130px}.topbar-user-info{display:none}.page-content{padding:12px!important}.modal-footer,.sales-confirm-actions{flex-wrap:wrap}.modal-footer button,.sales-confirm-actions button{min-height:44px}}
+@media(max-width:768px){html,body{max-width:100%;overflow-x:clip}.topbar{gap:10px;flex-wrap:nowrap}.topbar-left{flex:1 1 auto;min-width:0}.topbar-right{flex:0 0 auto;min-width:0}.topbar-search{min-width:0}.topbar-search input{min-width:0;max-width:100%}.page-heading h1{overflow-wrap:anywhere}.sidebar-toggle{min-width:44px;min-height:44px}.topbar-icon-button,.topbar-user{min-height:44px}.modal-overlay{padding:12px}.modal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}.sales-confirm-card{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}}
+@media(max-width:480px){.topbar-right{width:auto;justify-content:flex-end;gap:8px}.topbar-search{flex:1 1 130px}.topbar-user-info{display:none}.page-content{padding:12px!important}.modal-footer,.sales-confirm-actions{flex-wrap:wrap}.modal-footer button,.sales-confirm-actions button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* SALES AI – Cải thiện khả năng đọc và tùy chọn giao diện cá nhân */
@@ -1782,3 +1782,6 @@ body[data-sales-theme="dark"] .ai-chart svg {
 .purchase-item-thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid #dbe4f1;margin-top:22px}
 .ranking-item .v611-product-thumb{width:36px;height:36px}
 @media(max-width:600px){.sale-product-photo{width:56px;height:56px}.v611-product-thumb{width:40px;height:40px}}
+
+/* Điện thoại: khung nội dung luôn vừa màn hình */
+@media(max-width:1024px){.main-content>.page-content{width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}.main-content{max-width:100%}}

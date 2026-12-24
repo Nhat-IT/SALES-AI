@@ -18,6 +18,11 @@ function ai_daily_series(PDO $pdo, int $store, int $product, int $days=180): arr
     }
     return ['dates'=>$dates,'history'=>$history,'forecast_date'=>$today->format('Y-m-d')];
 }
+/** Cần ít nhất 35 ngày tính từ ngày có đơn bán đầu tiên (ngày 0 trước đó không tính). */
+function ai_enough_history(array $history,int $min=35): bool {
+    foreach(array_values($history) as $i=>$qty) if((float)$qty>0) return count($history)-$i>=$min;
+    return false;
+}
 function ai_baseline_predict(array $history,int $horizon,string $method): array {
     $sequence=array_values(array_map('floatval',$history));$result=[];
     if(count($sequence)<7)throw new RuntimeException('Cần tối thiểu 7 ngày lịch sử.');

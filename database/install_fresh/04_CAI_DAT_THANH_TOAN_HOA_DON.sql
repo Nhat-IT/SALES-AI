@@ -249,3 +249,24 @@ ADD CONSTRAINT `fk_users_store` FOREIGN KEY (`store_id`) REFERENCES `stores` (`s
 ALTER TABLE `user_notifications`
 ADD CONSTRAINT `fk_notify_recipient` FOREIGN KEY (`recipient_user_id`) REFERENCES `users` (`user_id`),
   ADD CONSTRAINT `fk_notify_store` FOREIGN KEY (`store_id`) REFERENCES `stores` (`store_id`);
+
+
+-- Snapshot hóa đơn (bắt buộc cho thanh toán)
+CREATE TABLE IF NOT EXISTS `sales_receipt_meta` (
+ `order_id` INT NOT NULL PRIMARY KEY,
+ `store_id` INT NOT NULL,
+ `store_name` VARCHAR(150) NOT NULL,
+ `store_address` VARCHAR(255) NULL,
+ `store_phone` VARCHAR(20) NULL,
+ `cashier_name` VARCHAR(100) NOT NULL,
+ `customer_name` VARCHAR(100) NULL,
+ `cash_received` DECIMAL(15,2) NULL,
+ `change_due` DECIMAL(15,2) NULL,
+ `bank_bin` CHAR(6) NULL,
+ `bank_account` VARCHAR(30) NULL,
+ `bank_holder` VARCHAR(100) NULL,
+ `transfer_note` VARCHAR(100) NULL,
+ `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY `uq_receipt_store_order` (`store_id`,`order_id`),
+ CONSTRAINT `fk_receipt_order_tenant` FOREIGN KEY (`store_id`,`order_id`) REFERENCES `sales_orders`(`store_id`,`order_id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

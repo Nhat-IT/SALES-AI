@@ -1,0 +1,21 @@
+{
+  "name": "SALES AI",
+  "short_name": "SALES AI",
+  "start_url": "login.php",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14325c",
+  "theme_color": "#14325c",
+  "icons": [
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

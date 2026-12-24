@@ -84,7 +84,7 @@ try{
   $series=ai_daily_series($pdo,$store,$id,180);
   $seriesById[$id]=$series;
   if($firstDate===null)$firstDate=$series['dates'][0]??null;
-  if(count($series['history'])<35||array_sum($series['history'])<=0){
+  if(!ai_enough_history($series['history'])){
    $stock=(int)$p['stock_quantity'];$min=(int)$p['min_stock'];
    $stockNote=$stock<=$min?' Cảnh báo tồn kho theo mức tối thiểu (không phải kết luận AI).':'';
    $skipped[]=['product_id'=>$id,'name'=>$p['product_name'],'barcode'=>(string)($p['barcode']??''),'stock'=>$stock,'min_stock'=>$min,'status'=>'insufficient','model'=>null,'mae'=>null,'total'=>null,'reorder'=>0,'conclusion'=>'Chưa đủ dữ liệu dự báo. Chưa đủ cơ sở đánh giá nhu cầu.'.$stockNote,'suggestion'=>'Chưa thể đưa ra số lượng nhập đáng tin cậy, cần bổ sung dữ liệu bán hàng.','reason'=>'Chưa đủ dữ liệu bán hàng để đánh giá dự báo'];

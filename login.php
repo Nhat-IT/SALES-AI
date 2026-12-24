@@ -103,7 +103,7 @@ function login_e(string $value): string
 <html lang="<?=sales_locale()?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14325c"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="assets/img/icon-192.png"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?=ui('Đăng nhập','Sign in')?> | SALES AI</title>
     <style>
         :root { color-scheme: light; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -146,15 +146,25 @@ function login_e(string $value): string
         .copyright { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 35px; }
         @media (max-width: 900px) { .login-layout { grid-template-columns: 1fr; } .hero { display: none; } .form-area { min-height: 100vh; } .mobile-brand { display: block; } }
         @media (max-width: 480px) { .form-area { padding: 35px 22px; } .login-card h2 { font-size: 27px; } }
+            .hero { --h: clamp(28px, 2.9vw, 58px); justify-content: center; gap: clamp(28px, 5vh, 60px); padding: 48px clamp(24px, 4vw, 80px) 72px; }
+        .hero-head, .hero-main { position: relative; z-index: 1; width: 100%; max-width: 820px; margin: 0 auto; padding: 0; }
+        .hero-head { display: flex; align-items: center; gap: clamp(14px, 1.6vw, 28px); }
+        .hero-logo { flex-shrink: 0; height: calc(var(--h) * 2.4); padding: 8px 10px; background: #fff; border-radius: 16px; }
+        .hero-logo img { display: block; height: 100%; width: auto; }
+        .hero .hero-head h1 { font-size: var(--h); margin: 0; white-space: nowrap; }
+        .hero-main p { font-size: clamp(17px, 1.35vw, 22px); }
+        .hero .feature-list { gap: clamp(18px, 2.6vh, 28px); }
+        .hero .feature { font-size: clamp(16px, 1.2vw, 20px); }
+        .hero .feature-icon { width: 40px; height: 40px; }
+        .hero-footer { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 14px; }
+        @media (min-width: 901px) { .form-area { position: relative; padding-bottom: 72px; } .form-area .copyright { position: absolute; margin: 0; left: 16px; right: 176px; bottom: 20px; } .hero-footer { bottom: 20px; } }
     </style>
 </head>
 <body>
 <div class="login-layout">
     <aside class="hero">
-        <div class="brand"><div class="brand-mark">▥</div><div><strong>SALES AI</strong><small><?=ui('Hệ thống quản lý bán hàng thông minh','Smart sales management system')?></small></div></div>
+        <div class="hero-head"><div class="hero-logo"><img src="assets/img/logo.png" alt="SALES AI"></div><h1><?=ui('Quản lý hiệu quả.','Efficient management.')?><br><?=ui('Dự báo thông minh.','Intelligent forecasting.')?></h1></div>
         <div class="hero-main">
-            <span class="eyebrow"><?=ui('GIẢI PHÁP QUẢN LÝ CỬA HÀNG','STORE MANAGEMENT SOLUTION')?></span>
-            <h1><?=ui('Quản lý hiệu quả.','Efficient management.')?><br><?=ui('Dự báo thông minh.','Intelligent forecasting.')?></h1>
             <p><?=ui('Tập trung hoạt động bán hàng, quản lý sản phẩm, tồn kho và phân tích nhu cầu trên một hệ thống thống nhất.','Centralize sales, product management, inventory and demand analysis in one system.')?></p>
             <div class="feature-list">
                 <div class="feature"><span class="feature-icon">✓</span> <?=ui('Quản lý bán hàng và đơn hàng','Manage sales and orders')?></div>
@@ -166,7 +176,7 @@ function login_e(string $value): string
     </aside>
     <main class="form-area">
         <div class="login-card">
-            <div class="mobile-brand">▥ SALES AI</div>
+            <div class="mobile-brand" style="text-align:center"><img src="assets/img/logo.png" alt="SALES AI" style="width:170px;max-width:100%;height:auto"></div>
             <h2><?=ui('Chào mừng trở lại!','Welcome back!')?></h2>
             <p class="subtitle"><?=ui('Đăng nhập bằng tài khoản được cấp để truy cập hệ thống quản lý bán hàng.','Sign in with your assigned account to access the sales management system.')?></p>
             <?php if ($error !== ''): ?>

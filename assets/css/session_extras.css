@@ -138,6 +138,10 @@ body[data-sales-theme=dark] .sales-notification-change-grid :is(small,strong){co
 @media(max-width:720px){.sales-profile-page .sales-profile-panel{width:100%!important;padding:19px!important}.sales-profile-page .sales-profile-panel:hover{transform:none}.sales-topbar-store{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.sales-profile-page .sales-profile-panel{transition:none!important}.sales-profile-page .sales-profile-panel:hover{transform:none!important}}
 
+/* Điện thoại: bảng thông báo luôn nằm gọn trong màn hình */
+@media(max-width:768px){.sales-notification-panel{position:fixed;top:76px;right:12px;left:12px;width:auto;max-width:none;max-height:calc(100dvh - 92px);box-sizing:border-box;overflow:hidden}.sales-notification-panel #salesNotificationItems{max-height:calc(100dvh - 220px);overflow-y:auto}}
+@media(max-width:480px){.sales-notification-panel{top:70px;right:8px;left:8px;max-height:calc(100dvh - 82px);border-radius:13px}.sales-notification-panel #salesNotificationItems{max-height:calc(100dvh - 205px)}}
+
 
 /* GD1 V4: equal-width profile cards and aligned password controls */
 .sales-profile-page .page-content{width:100%!important;max-width:1000px!important;margin-inline:auto!important}

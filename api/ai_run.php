@@ -93,6 +93,10 @@ try {
             throw new InvalidArgumentException('Sản phẩm chưa có đơn hàng đã hoàn tất và thanh toán trong 180 ngày. Chưa đủ dữ liệu để dự báo.');
         }
 
+        if (!ai_enough_history($series['history'])) {
+            throw new InvalidArgumentException('Chưa đủ 35 ngày dữ liệu bán hàng để đánh giá dự báo.');
+        }
+
         $model = null;
         $mae = null;
         $values = null;

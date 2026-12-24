@@ -1,6 +1,6 @@
 SALES AI - BO SQL DONG BO THEO DATABASE HIEN TAI
 
-Nguon chuan: database/sales_ai_db.sql. Bo nay co 21 bang, khong co du lieu mau trong buoc 00-04.
+Nguon chuan: database/sales_ai_db.sql. Bo nay co 22 bang, khong co du lieu mau trong buoc 00-04.
 
 A. Tao database rong
 1. Chay 00_TAO_DATABASE.sql
@@ -17,5 +17,5 @@ Luu y:
 - Khong chay cac migration cu trong database/legacy_upgrades.
 - Khong chay tren database dang co du lieu.
 - `user_notifications` thuoc dump chuan va da duoc tao trong buoc 03.
-- `sales_receipt_meta` khong ton tai trong dump chuan hien tai nen khong duoc tao.
-- KIEM_TRA_SO_BANG.sql dung de kiem tra 21 bang va so cot sau khi import 00-04.
+- `sales_receipt_meta` duoc tao trong buoc 04 (thanh toan can bang nay).
+- KIEM_TRA_SO_BANG.sql dung de kiem tra 22 bang va so cot sau khi import 00-04.

@@ -91,8 +91,8 @@ if (sales_role()!=='super_admin') {
 
     <!-- Logo -->
     <div class="sidebar-brand">
-        <div class="brand-logo">
-            <span>AI</span>
+        <div class="brand-logo" style="background:none">
+            <img src="assets/img/icon-192.png" alt="SALES AI" style="width:42px;height:42px;border-radius:10px">
         </div>
 
         <div class="brand-text">

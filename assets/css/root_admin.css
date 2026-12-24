@@ -13,3 +13,7 @@ body[data-sales-theme=dark] .root-filter-clear{background:#233c59;border-color:#
 .root-hero-actions{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:15px;max-width:390px}
 .root-hero-actions time{color:#f6faff;font-size:clamp(14px,1.2vw,17px);font-weight:700;font-variant-numeric:tabular-nums;white-space:normal;text-align:right}
 @media(max-width:850px){.root-hero-actions{align-items:flex-start;max-width:100%;width:100%}.root-hero-actions time{text-align:left}}
+
+/* Điện thoại: không tràn ngang */
+@media(max-width:850px){.root-content{width:100%;max-width:100%;min-width:0;padding:0 12px}.root-content>*,.root-panel-grid>*,.root-content .grid>*{min-width:0;max-width:100%}.root-panel-grid,.root-content .grid{grid-template-columns:minmax(0,1fr)}.root-content .panel{overflow-x:auto}.root-hero{min-width:0}.root-hero>div{min-width:0;max-width:100%;overflow-wrap:anywhere}.root-metrics{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}.root-metrics .panel{min-width:0;max-width:100%}}
+@media(max-width:480px){.root-metrics{grid-template-columns:minmax(0,1fr);gap:12px}.root-hero{padding:18px}.root-hero h2{font-size:clamp(21px,7vw,28px);overflow-wrap:anywhere}.root-hero p{overflow-wrap:anywhere}.root-hero-actions{gap:12px}}
